@@ -29,7 +29,8 @@
   "files": [
     "src",
     "dist",
-    "bin"
+    "bin",
+    "!**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,
@@ -63,16 +64,10 @@
     "@types/bun": "1.4.5",
     "@types/semver": "7.8.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-beta.tsrs8",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
-  },
-  "pob": {
-    "bundler": "tsc",
-    "entries": [
-      "index"
-    ]
   }
 }
