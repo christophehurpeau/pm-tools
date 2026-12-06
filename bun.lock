@@ -6,10 +6,10 @@
       "name": "pm-tools-monorepo",
       "devDependencies": {
         "@pob/eslint-config": "68.7.0",
-        "@pob/root": "28.10.0",
+        "@pob/root": "29.0.0",
         "@typescript/native": "npm:typescript@7.0.2",
         "eslint": "10.16.0",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "typescript": "npm:@typescript/typescript6@6.0.2",
       },
     },
@@ -30,7 +30,7 @@
       },
       "devDependencies": {
         "@typescript/native": "npm:typescript@7.0.2",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "typescript": "npm:@typescript/typescript6@6.0.2",
       },
     },
@@ -46,7 +46,7 @@
         "@types/bun": "1.4.5",
         "@types/picomatch": "4.0.3",
         "@typescript/native": "npm:typescript@7.0.2",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "typescript": "npm:@typescript/typescript6@6.0.2",
       },
     },
@@ -68,7 +68,7 @@
       "devDependencies": {
         "@types/bun": "1.4.5",
         "@typescript/native": "npm:typescript@7.0.2",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "typescript": "npm:@typescript/typescript6@6.0.2",
       },
     },
@@ -89,7 +89,7 @@
         "@types/bun": "1.4.5",
         "@types/semver": "7.8.0",
         "@typescript/native": "npm:typescript@7.0.2",
-        "tsrs": "7.1.0-beta.tsrs8",
+        "tsrs": "7.1.0-beta.tsrs9",
         "typescript": "npm:@typescript/typescript6@6.0.2",
       },
     },
@@ -274,9 +274,9 @@
 
     "@pob/eslint-plugin": ["@pob/eslint-plugin@67.5.0", "", { "peerDependencies": { "eslint": "^10.0.2", "typescript": ">=5.0.0 <8.0.0" }, "optionalPeers": ["typescript"] }, "sha512-8IUBAqziSmGo3nAnZXYbSY4figU9AL0Xjzp55reDMGSoJbEW41h7Muy8mnDAcwQ6Hyx9SxmxPwlnFAsAowdRmQ=="],
 
-    "@pob/root": ["@pob/root@28.10.0", "", { "dependencies": { "@commitlint/format": "21.3.0", "@commitlint/lint": "21.3.0", "@commitlint/types": "21.3.0", "@pob/version": "8.7.0", "conventional-changelog-conventionalcommits": "^10.0.0", "conventional-changelog-writer": "^9.0.0", "conventional-commits-parser": "^7.0.0", "json5": "^2.2.3", "lint-staged": "17.6.3", "oxfmt": "0.81.0", "oxlint": "1.96.0", "oxlint-tsgolint": "7.0.2009", "picomatch": "^4.0.7", "pob-dependencies": "28.10.0", "semver": "^7.7.3" }, "bin": { "oxfmt": "./bin/oxfmt.cjs", "oxlint": "./bin/oxlint.js", "pob-version": "./bin/pob-version.js", "yarn-version": "./bin/pob-version.js", "pob-check-commit-msg": "./bin/pob-check-commit-msg.js", "pob-root-lint-staged": "./bin/pob-root-lint-staged.js", "pob-root-postinstall": "./bin/pob-root-postinstall.js", "repository-check-dirty": "./bin/repository-check-dirty.js", "pob-claude-run-lint-staged": "./bin/pob-claude-run-lint-staged.js" } }, "sha512-mNzggfu8cexBZP96pIuO1XM3+oBB1xBmc7g0/jTeWi+9n7ys+6vWLJPlRNyBMCkpVrF/op1VIQ2/nFki3/Iwvg=="],
+    "@pob/root": ["@pob/root@29.0.0", "", { "dependencies": { "@commitlint/format": "21.3.0", "@commitlint/lint": "21.3.0", "@commitlint/types": "21.3.0", "@pob/version": "9.0.0", "conventional-changelog-conventionalcommits": "^10.0.0", "conventional-changelog-writer": "^9.0.0", "conventional-commits-parser": "^7.0.0", "json5": "^2.2.3", "lint-staged": "17.6.3", "oxfmt": "0.81.0", "oxlint": "1.96.0", "oxlint-tsgolint": "7.0.2009", "picomatch": "^4.0.7", "pob-dependencies": "29.0.0", "semver": "^7.7.3" }, "bin": { "oxfmt": "./bin/oxfmt.cjs", "oxlint": "./bin/oxlint.js", "pob-version": "./bin/pob-version.js", "yarn-version": "./bin/pob-version.js", "pob-check-commit-msg": "./bin/pob-check-commit-msg.js", "pob-root-lint-staged": "./bin/pob-root-lint-staged.js", "pob-root-postinstall": "./bin/pob-root-postinstall.js", "repository-check-dirty": "./bin/repository-check-dirty.js", "pob-claude-run-lint-staged": "./bin/pob-claude-run-lint-staged.js" } }, "sha512-PPgSGJrE4ltw/xXDHazm3/zgAA951ozNzJ+uTJbMLxlTDuDsdSSg2UTCXrXGqVEXo9W6mDbXwjOm/zNZDo6U5A=="],
 
-    "@pob/version": ["@pob/version@8.7.0", "", { "dependencies": { "commander": "15.1.0", "conventional-changelog-conventionalcommits": "10.4.1", "conventional-changelog-preset-loader": "6.0.1", "conventional-changelog-writer": "9.3.0", "conventional-commits-parser": "7.1.4", "nightingale": "18.2.0", "semver": "7.8.6" }, "bin": { "pob-version": "./dist/index-node.mjs" } }, "sha512-R04yw3p/83LtSu7RHGXbsP0qK/I+CzgTXcqoJXJSbp1DrCM/SYZkQ0GDcH1AsP9fuH/cdcmMVaTkcJbMuuD/pw=="],
+    "@pob/version": ["@pob/version@9.0.0", "", { "dependencies": { "commander": "15.1.0", "conventional-changelog-conventionalcommits": "10.4.1", "conventional-changelog-preset-loader": "6.0.1", "conventional-changelog-writer": "9.3.0", "conventional-commits-parser": "7.1.4", "nightingale": "18.2.0", "semver": "7.8.6" }, "bin": { "pob-version": "./dist/index-node.mjs" } }, "sha512-YHTIY6LemuHSHjULnl9VCQiG9Ub7PW5agU8I9aeTxBM0bD8H9lT33tpYIsnY+qUNuy7nvnmQ1EP2DdVjfPDALA=="],
 
     "@simple-libs/stream-utils": ["@simple-libs/stream-utils@2.0.0", "", {}, "sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ=="],
 
@@ -284,21 +284,21 @@
 
     "@szmarczak/http-timer": ["@szmarczak/http-timer@4.0.6", "", { "dependencies": { "defer-to-connect": "^2.0.0" } }, "sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w=="],
 
-    "@tsrs/darwin-arm64": ["@tsrs/darwin-arm64@7.1.0-beta.tsrs8", "", { "os": "darwin", "cpu": "arm64" }, "sha512-NkYXTjAfcuofm7cD02uZuJjuESnP2oa5HX91eL5iA2kS3QGsFgL8TjLr/Nz5vJgrZ4fpuJJpPspbsi1NSNKXhg=="],
+    "@tsrs/darwin-arm64": ["@tsrs/darwin-arm64@7.1.0-beta.tsrs9", "", { "os": "darwin", "cpu": "arm64" }, "sha512-YeIoghmK7gQRonpAInC5ahdaWc3PQHphj9UHHq5HWQpdam0L/zN1cnX0q8gW2SZcyLSpLePC8HXS6TkZA4woHw=="],
 
-    "@tsrs/darwin-x64": ["@tsrs/darwin-x64@7.1.0-beta.tsrs8", "", { "os": "darwin", "cpu": "x64" }, "sha512-k1uJk2jqVoN8uPGrsWOzWxpS8EMp3KBn7teIypea+fK34AgBpfv9wEdVhL6FqGhHEjS8/W+7BCaLzX2pE9BELA=="],
+    "@tsrs/darwin-x64": ["@tsrs/darwin-x64@7.1.0-beta.tsrs9", "", { "os": "darwin", "cpu": "x64" }, "sha512-5cK/Oqyf3ufhAvvOvBlHcMjNMgO9FRenhgTYwtYjBVwyfKWtHt7BT9SO4HonytpEFb3DltH5kMpnjnTBRtRGzA=="],
 
-    "@tsrs/linux-arm64-gnu": ["@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs8", "", { "os": "linux", "cpu": "arm64" }, "sha512-1O5+62cjjn2kh5dPZG2h2aMlnLTi44b8i3DXcqbelftUoognYM6lV3vzC9rWLpt8OelUrs53qTlePNZZ94oSzw=="],
+    "@tsrs/linux-arm64-gnu": ["@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs9", "", { "os": "linux", "cpu": "arm64" }, "sha512-Zx7sc+WNpeuHx1DewX7AwASaok/OhDmmRdhxBAW23yjuRB/HSQmI/eXCnMfIDxmzwIsx8k0JwTftTCqC9xv75w=="],
 
-    "@tsrs/linux-arm64-musl": ["@tsrs/linux-arm64-musl@7.1.0-beta.tsrs8", "", { "os": "linux", "cpu": "arm64" }, "sha512-Upl2GYdiV7oFRw5u5/J3GNjy5MuHL8gN+NZo2bi4QvhgxTwu4LXAseNt4mtJw7WP4pvQjmVHBqbtfojW6DghyA=="],
+    "@tsrs/linux-arm64-musl": ["@tsrs/linux-arm64-musl@7.1.0-beta.tsrs9", "", { "os": "linux", "cpu": "arm64" }, "sha512-yp/XO9wRI3+V4FxV4wActbBHvdl+NrWAnDbU+rAUqpi0rEYQaIrzX9MXT0pge7P5Q7V5gaIcbUkd+pvIUiwVdg=="],
 
-    "@tsrs/linux-x64-gnu": ["@tsrs/linux-x64-gnu@7.1.0-beta.tsrs8", "", { "os": "linux", "cpu": "x64" }, "sha512-sXVb2+gGVC/uJykt0LznsTJSceOrr4JSs/8o5kUUEH2tCQRPOP9s1yEz9L9SI5R84WG1AJ/OgBbQ3U8gVDqrsA=="],
+    "@tsrs/linux-x64-gnu": ["@tsrs/linux-x64-gnu@7.1.0-beta.tsrs9", "", { "os": "linux", "cpu": "x64" }, "sha512-BOkXk6VjU/A1eFLfpFJWn5hFFw8CuPiXbAPLyh7fff2rfOHv6R6ANG5jHMW5F6+WUglQ5f23xmEO5pyAZ8Ij3A=="],
 
-    "@tsrs/linux-x64-musl": ["@tsrs/linux-x64-musl@7.1.0-beta.tsrs8", "", { "os": "linux", "cpu": "x64" }, "sha512-26V3qrE8e9uIvFPhEf5O+T4umg1qaer2AGeCJ3DXiM7+S231Wj3r2kohnj03Ua+RrJZBhRHU/VLj3e48AOG6uQ=="],
+    "@tsrs/linux-x64-musl": ["@tsrs/linux-x64-musl@7.1.0-beta.tsrs9", "", { "os": "linux", "cpu": "x64" }, "sha512-EGXW/6Sinz3KShqnp/7YgtBi824dphhdWbeSLV+dNkQ2p/PkMsZ8Sv4AXeZW9lB58tH+6aXIxoKRrowlepQWxw=="],
 
-    "@tsrs/win32-arm64": ["@tsrs/win32-arm64@7.1.0-beta.tsrs8", "", { "os": "win32", "cpu": "arm64" }, "sha512-PlaLsYMlofXw/eoPwc+IKgseGnqyw4FRjKeK4h7oADz4bE7i+xFDtFzXLz0cwon55yfMDmc/qKnC2Q6RDKjPhQ=="],
+    "@tsrs/win32-arm64": ["@tsrs/win32-arm64@7.1.0-beta.tsrs9", "", { "os": "win32", "cpu": "arm64" }, "sha512-toM96S6AK23wX3B8B5V0VoxLpq32GjAbvMy2NZkBE9IPvUcaqpJgmgdoCoN5QMB8/JPbu02Sea4MjWSpBJNE+A=="],
 
-    "@tsrs/win32-x64": ["@tsrs/win32-x64@7.1.0-beta.tsrs8", "", { "os": "win32", "cpu": "x64" }, "sha512-P7AToBIB8wurmEIU5d61Rfvrgn7wUPMQfQ5KQC6RdYp6uZDBBm4WY4v/01wTocHLGl03o658aPTahnUaiTei5g=="],
+    "@tsrs/win32-x64": ["@tsrs/win32-x64@7.1.0-beta.tsrs9", "", { "os": "win32", "cpu": "x64" }, "sha512-9aPDaO3DA7yOCT+DbqBuxAl4hmTwU2Rf8ORXf1zC0r1BknPxzxiKQp/O0rlDsrNSSnqEXny2IkXkk4p95LRdUQ=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.2", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-RoBvJ2X0wuKlWFIjrwffGw1IqZHKQqzIchKaadZZfnNpsAYp2mM0h36JtPCjNDAHGgYez/15uMBpfGwchhiMgg=="],
 
@@ -796,7 +796,7 @@
 
     "pnpm-dedup": ["pnpm-dedup@workspace:packages/pnpm-dedup"],
 
-    "pob-dependencies": ["pob-dependencies@28.10.0", "", {}, "sha512-wlchax+r8ZY09FXe3b3VIGueVtmDk8XNe2sRMbi59zF/KRIptYD5ip4qlKw6CAI6HgNUVyiORR1Ac8TlN+pLvw=="],
+    "pob-dependencies": ["pob-dependencies@29.0.0", "", {}, "sha512-2KsekoN4sm+l6wYBWYFovaHFsfE2EAQ4p8KwvnS5vj2F0dt1juzWS3oAVJuBsUd6uCNewe15MQbt8IHaRSi0tQ=="],
 
     "prelude-ls": ["prelude-ls@1.2.1", "", {}, "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g=="],
 
@@ -872,7 +872,7 @@
 
     "tslib": ["tslib@2.9.1", "", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 
-    "tsrs": ["tsrs@7.1.0-beta.tsrs8", "", { "optionalDependencies": { "@tsrs/darwin-arm64": "7.1.0-beta.tsrs8", "@tsrs/darwin-x64": "7.1.0-beta.tsrs8", "@tsrs/linux-arm64-gnu": "7.1.0-beta.tsrs8", "@tsrs/linux-arm64-musl": "7.1.0-beta.tsrs8", "@tsrs/linux-x64-gnu": "7.1.0-beta.tsrs8", "@tsrs/linux-x64-musl": "7.1.0-beta.tsrs8", "@tsrs/win32-arm64": "7.1.0-beta.tsrs8", "@tsrs/win32-x64": "7.1.0-beta.tsrs8" }, "bin": { "tsrs": "./bin/tsrs", "tsrs-lint": "./bin/tsrs-lint" } }, "sha512-lMOk3lNL2ai+EWnWRK5F6q3HpQ1mhc3omkk59fbJWQPM++pVizqlS1SL2ZRcXKf2B7wyrir2R+XhQlIvpFXTcQ=="],
+    "tsrs": ["tsrs@7.1.0-beta.tsrs9", "", { "optionalDependencies": { "@tsrs/darwin-arm64": "7.1.0-beta.tsrs9", "@tsrs/darwin-x64": "7.1.0-beta.tsrs9", "@tsrs/linux-arm64-gnu": "7.1.0-beta.tsrs9", "@tsrs/linux-arm64-musl": "7.1.0-beta.tsrs9", "@tsrs/linux-x64-gnu": "7.1.0-beta.tsrs9", "@tsrs/linux-x64-musl": "7.1.0-beta.tsrs9", "@tsrs/win32-arm64": "7.1.0-beta.tsrs9", "@tsrs/win32-x64": "7.1.0-beta.tsrs9" }, "bin": { "tsrs": "./bin/tsrs", "tsrs-lint": "./bin/tsrs-lint" } }, "sha512-anmjUQqES1sKE3R6SxedCXTKPDoV1OTMRFMLqQeppHYDoVvTs9D27qziKpsLSOizv5oqx78cugXmPNh8KULDpA=="],
 
     "typanion": ["typanion@3.14.0", "", {}, "sha512-ZW/lVMRabETuYCd9O9ZvMhAh8GslSqaUjxmK/JLPCh6l73CvLBiuXswj/+7LdnWOgYsQ130FqLzFz5aGT4I3Ug=="],
 

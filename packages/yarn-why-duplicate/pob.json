@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/@pob/root/pob.schema.json",
+  "project": {
+    "type": "lib"
+  },
+  "lib": {
+    "documentation": false,
+    "testing": {
+      "runner": "node",
+      "codecov": false
+    },
+    "e2e": false
+  },
+  "build": {}
+}
