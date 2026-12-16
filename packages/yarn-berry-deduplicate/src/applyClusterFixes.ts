@@ -7,6 +7,7 @@ import {
   describeMajorChange,
   describeSkippedClusterFix,
   diffDuplicates,
+  heldOverrides,
   outstandingOverrides,
   partitionUnconditionalOverrides,
   planClusterApply,
@@ -38,8 +39,10 @@ import { readDuplicateSnapshot } from "./helpers/duplicateSnapshot.ts";
 import { addResolutions } from "./helpers/packageJsonResolutions.ts";
 import { parseYarnLockPackages } from "./helpers/parseYarnLockPackages.ts";
 import { lockPathOf } from "./helpers/projectDir.ts";
+import { relockRepointedRanges } from "./helpers/relockRepointedRanges.ts";
 import { runYarn } from "./helpers/runYarn.ts";
 import { readVersionsSnapshot } from "./helpers/versionsSnapshot.ts";
+import { writeYarnLockFile } from "./helpers/writeYarnLockFile.ts";
 import { identifyClusterFixes } from "./identifyClusterFixes.ts";
 import { readAndParseYarnLock } from "./readYarnLock.ts";
 
@@ -392,6 +395,16 @@ export const applyClusterFixes = ({
   // on its own, or the fix is not one we can ship.
   log("Removing the resolutions and re-resolving to check the result holds:");
   restoreFiles([rootManifestBefore]);
+  const { entries: relockedEntries, relocked } = relockRepointedRanges(
+    readAndParseYarnLock(lockPath),
+    outstanding,
+  );
+  if (relocked.length > 0) {
+    writeYarnLockFile(relockedEntries, lockPath);
+    log(
+      `  Locking the ranges the resolutions repointed: ${relocked.join(", ")}`,
+    );
+  }
 
   if (resolve() !== 0) {
     log("  `yarn install` failed without the resolutions — reverting");
@@ -400,20 +413,30 @@ export const applyClusterFixes = ({
   }
 
   const after = readState();
-  const returnedDuplicates = diffDuplicates(
-    withOverrides.duplicates,
-    after.duplicates,
-  ).added;
-  const returnedReuses = [...after.reuses].filter(
-    (key) => !withOverrides.reuses.has(key),
-  );
+  const introduced = diffDuplicates(before, after.duplicates).added;
 
-  if (returnedDuplicates.length > 0 || returnedReuses.length > 0) {
+  // Judged against the state the resolutions started from, not the one they
+  // produced: a resolution also forces the ranges that reject its version, such
+  // as a sibling's exact pin, and those going back to what they had before is
+  // not the fix coming undone.
+  const held = heldOverrides(outstanding, {
+    start: remaining,
+    end: after,
+    reuseHeld: (override) =>
+      ![...after.reuses].some((key) =>
+        key.endsWith(`>${override.packageName}@${override.version}`),
+      ),
+  });
+  const sticky = outstanding.filter((override) => !held.includes(override));
+
+  if (introduced.length > 0 || sticky.length > 0) {
     log(
-      "  The resolutions were the only thing holding the result: yarn resolves back without them. A fix that needs a standing resolution is not one this tool applies.",
+      introduced.length > 0
+        ? `  Removing the resolutions introduced ${introduced.length} new duplicate(s): ${introduced.join(", ")}`
+        : "  The resolutions were the only thing holding the result: yarn resolves back without them. A fix that needs a standing resolution is not one this tool applies.",
     );
     log(`  Please report this cluster at ${issuesUrl}:`);
-    for (const override of outstanding) {
+    for (const override of sticky.length > 0 ? sticky : outstanding) {
       log(`    ${describeOverride(override)}`);
     }
     revertTo(withoutOverridesSnapshot);
@@ -421,7 +444,7 @@ export const applyClusterFixes = ({
       status: "reverted",
       before,
       after: readDuplicates(lockPath),
-      stickyOverrides: outstanding,
+      stickyOverrides: sticky,
       plannedChangeCount: changeCount,
     };
   }

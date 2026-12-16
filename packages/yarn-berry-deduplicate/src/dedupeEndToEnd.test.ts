@@ -227,4 +227,49 @@ suite("yarn-berry-deduplicate end to end", () => {
       },
     );
   }
+
+  // A transient resolution cannot do this: once removed, `b`'s `^8.40.0` is a
+  // descriptor the lockfile no longer lists, and yarn resolves it afresh to the
+  // newest 8.x.
+  it(
+    "converges a family whose open ranges are locked on the higher copy in a single run",
+    { timeout: 300_000 },
+    () => {
+      const dir = projects.create();
+      cpSync(fixtureDir("e2e-locked-family"), dir, { recursive: true });
+      const manifestPaths = [
+        "package.json",
+        "packages/a/package.json",
+        "packages/b/package.json",
+      ];
+      const manifestsBefore = manifestPaths.map((path) =>
+        readFileSync(join(dir, path), "utf8"),
+      );
+
+      strictEqual(install(dir).status, 0);
+      strictEqual(dedupe(dir, ["--check"]).status, 1);
+
+      const applied = dedupe(dir, []);
+      strictEqual(applied.status, 0);
+      ok(!applied.output.includes("Please report this cluster"));
+      ok(applied.output.includes("No duplicate left."));
+
+      strictEqual(install(dir).status, 0);
+
+      for (const packageName of [
+        "@typescript-eslint/types",
+        "@typescript-eslint/visitor-keys",
+      ]) {
+        deepStrictEqual(resolutionsOf(dir, packageName), [
+          `${packageName}@npm:8.40.0`,
+        ]);
+      }
+      deepStrictEqual(
+        manifestPaths.map((path) => readFileSync(join(dir, path), "utf8")),
+        manifestsBefore,
+      );
+      strictEqual(install(dir, "--immutable").status, 0);
+      strictEqual(dedupe(dir, ["--check"]).status, 0);
+    },
+  );
 });

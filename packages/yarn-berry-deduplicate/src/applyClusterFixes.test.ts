@@ -220,6 +220,55 @@ describe("applyClusterFixes", () => {
     );
   });
 
+  it("keeps a reuse whose resolution also forced a sibling's exact pin, which goes back once removed", () => {
+    const dir = makeProject();
+    const logs: string[] = [];
+    let phase: "start" | "with" | "after" = "start";
+
+    const reuseFix = fix({
+      anchor: "8.64.0",
+      reuseFixes: [
+        {
+          requester: "plugin@npm:1.0.0",
+          requesterName: "plugin",
+          packageName: "types",
+          range: "^8.56.0",
+          from: "8.72.0",
+          to: "8.64.0",
+        },
+      ],
+    });
+    // utils@8.63.0 pins types exactly: the resolution forces it onto 8.64.0
+    // too, and it is back on 8.63.0 once the resolution is gone
+    const versionsIn = {
+      start: ["8.63.0", "8.64.0", "8.72.0"],
+      with: ["8.64.0"],
+      after: ["8.63.0", "8.64.0"],
+    };
+
+    const outcome = applyClusterFixes({
+      projectDir: dir,
+      color: false,
+      log: (message = "") => logs.push(message),
+      readFixes: () => (phase === "start" ? [reuseFix] : []),
+      readDuplicates: () =>
+        snapshot(...versionsIn[phase].map((version) => `types@npm:${version}`)),
+      readVersions: () => new Map([["types", versionsIn[phase]]]),
+      verifyFrozen: () => 0,
+      resolve: () => {
+        phase = read(dir, "package.json").includes("resolutions")
+          ? "with"
+          : "after";
+        return 0;
+      },
+    });
+
+    strictEqual(outcome.status, "applied");
+    deepStrictEqual(outcome.stickyOverrides, []);
+    strictEqual(read(dir, "package.json"), manifestContent);
+    ok(!logs.some((line) => line.includes("Please report")));
+  });
+
   it("reverts when the result is not one `--immutable` accepts", () => {
     const dir = makeProject();
 
