@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.1.1](https://github.com/christophehurpeau/pm-tools/compare/pnpm-dedup%403.1.0...pnpm-dedup%403.1.1) (2026-12-16)
+
+### Bug Fixes
+
+* **bun-dedup:** judge held overrides against the state before them
+
 ## [3.1.0](https://github.com/christophehurpeau/pm-tools/compare/pnpm-dedup%403.0.0...pnpm-dedup%403.1.0) (2026-12-16)
 
 ### Features

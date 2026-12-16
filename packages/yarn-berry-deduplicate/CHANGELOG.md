@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.0.2](https://github.com/christophehurpeau/pm-tools/compare/yarn-berry-deduplicate%408.0.1...yarn-berry-deduplicate%408.0.2) (2026-12-16)
+
+### Bug Fixes
+
+* **yarn-berry-deduplicate:** keep cluster fixes once their resolutions are removed
+
 ## [8.0.1](https://github.com/christophehurpeau/pm-tools/compare/yarn-berry-deduplicate%408.0.0...yarn-berry-deduplicate%408.0.1) (2026-12-16)
 
 ### Bug Fixes

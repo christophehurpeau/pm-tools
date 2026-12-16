@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.2](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.1...bun-dedup%403.0.2) (2026-12-16)
+
+### Bug Fixes
+
+* **bun-dedup:** judge held overrides against the state before them
+
 ## [3.0.1](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.0...bun-dedup%403.0.1) (2026-12-16)
 
 ### Bug Fixes

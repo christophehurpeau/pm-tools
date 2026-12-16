@@ -15,7 +15,7 @@
     },
     "packages/bun-dedup": {
       "name": "bun-dedup",
-      "version": "3.0.1",
+      "version": "3.0.2",
       "bin": {
         "bun-dedup": "./dist/bin/bun-dedupe.js",
         "bun-dedupe": "./dist/bin/bun-dedupe.js",
@@ -52,7 +52,7 @@
     },
     "packages/pnpm-dedup": {
       "name": "pnpm-dedup",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "bin": {
         "pnpm-dedup": "./dist/bin/pnpm-dedupe.js",
         "pnpm-dedupe": "./dist/bin/pnpm-dedupe.js",
@@ -74,7 +74,7 @@
     },
     "packages/yarn-berry-deduplicate": {
       "name": "yarn-berry-deduplicate",
-      "version": "8.0.1",
+      "version": "8.0.2",
       "bin": {
         "yarn-berry-deduplicate": "./dist/bin/yarn-berry-deduplicate.js",
         "yarn-berry-why-duplicate": "./dist/bin/yarn-berry-why-duplicate.js",
