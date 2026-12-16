@@ -23,6 +23,9 @@ import { readAndParseBunLock } from "./readAndParseBunLock.ts";
 const fixtureDir = fileURLToPath(
   new URL("../test/fixtures/exact-pin-forces-downgrade", import.meta.url),
 );
+const lockedFamilyFixtureDir = fileURLToPath(
+  new URL("../test/fixtures/locked-family-e2e", import.meta.url),
+);
 // the built bin, the one the `bin` field points at: from `src` it is one level
 // up, and the compiled copy of this file sits beside it
 const dedupeBin = ((): string => {
@@ -173,5 +176,52 @@ describe("bun-dedupe end to end", () => {
     const check = dedupe(dir, "--check");
     strictEqual(check.status, 0, check.output);
     ok(check.output.includes("Nothing to dedupe."), check.output);
+  }, 180_000);
+
+  // `a` pins visitor-keys 8.40.0, `b` asks `^8.40.0` for both packages and is
+  // locked on 8.41.0, whose visitor-keys pins types 8.41.0: the family has to
+  // move together, and `b`'s ranges must stay on 8.40.0 once the overrides
+  // that moved them are gone, although a fresh resolve would pick the newest 8.x
+  it("converges a family whose open ranges are locked on the higher copy in a single run", () => {
+    const dir = projects.create();
+    cpSync(lockedFamilyFixtureDir, dir, { recursive: true });
+    const manifestPaths = [
+      "package.json",
+      "packages/a/package.json",
+      "packages/b/package.json",
+    ];
+    const manifestsBefore = manifestPaths.map((path) =>
+      readFileSync(join(dir, path), "utf8"),
+    );
+
+    const installed = install(dir, "--frozen-lockfile");
+    strictEqual(installed.status, 0, installed.output);
+    strictEqual(dedupe(dir, "--check").status, 1);
+
+    const applied = dedupe(dir);
+    strictEqual(applied.status, 0, applied.output);
+    ok(!applied.output.includes("Please report this cluster"), applied.output);
+    ok(applied.output.includes("No duplicate left."), applied.output);
+
+    const reinstalled = install(dir);
+    strictEqual(reinstalled.status, 0, reinstalled.output);
+
+    for (const packageName of [
+      "@typescript-eslint/types",
+      "@typescript-eslint/visitor-keys",
+    ]) {
+      deepStrictEqual(resolutionsOf(dir, packageName), [
+        `${packageName}@8.40.0`,
+      ]);
+    }
+    deepStrictEqual(
+      manifestPaths.map((path) => readFileSync(join(dir, path), "utf8")),
+      manifestsBefore,
+    );
+    const frozen = install(dir, "--frozen-lockfile");
+    strictEqual(frozen.status, 0, frozen.output);
+
+    const check = dedupe(dir, "--check");
+    strictEqual(check.status, 0, check.output);
   }, 180_000);
 });

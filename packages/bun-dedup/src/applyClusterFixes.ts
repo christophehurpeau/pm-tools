@@ -7,6 +7,7 @@ import {
   describeMajorChange,
   describeSkippedClusterFix,
   diffDuplicates,
+  heldOverrides,
   outstandingOverrides,
   partitionUnconditionalOverrides,
   planClusterApply,
@@ -395,20 +396,30 @@ export const applyClusterFixes = ({
   }
 
   const after = readState();
-  const returnedDuplicates = diffDuplicates(
-    withOverrides.duplicates,
-    after.duplicates,
-  ).added;
-  const returnedReuses = [...after.reuses].filter(
-    (key) => !withOverrides.reuses.has(key),
-  );
+  const introduced = diffDuplicates(before, after.duplicates).added;
 
-  if (returnedDuplicates.length > 0 || returnedReuses.length > 0) {
+  // Judged against the state the overrides started from, not the one they
+  // produced: an override also forces the ranges that reject its version, such
+  // as a sibling's exact pin, and those going back to what they had before is
+  // not the fix coming undone.
+  const held = heldOverrides(outstanding, {
+    start: remaining,
+    end: after,
+    reuseHeld: (override) =>
+      ![...after.reuses].some((key) =>
+        key.endsWith(`>${override.packageName}@${override.version}`),
+      ),
+  });
+  const sticky = outstanding.filter((override) => !held.includes(override));
+
+  if (introduced.length > 0 || sticky.length > 0) {
     log(
-      "  The overrides were the only thing holding the result: bun resolves back without them. A fix that needs a standing override is not one this tool applies.",
+      introduced.length > 0
+        ? `  Removing the overrides introduced ${introduced.length} new duplicate(s): ${introduced.join(", ")}`
+        : "  The overrides were the only thing holding the result: bun resolves back without them. A fix that needs a standing override is not one this tool applies.",
     );
     log(`  Please report this cluster at ${issuesUrl}:`);
-    for (const override of outstanding) {
+    for (const override of sticky.length > 0 ? sticky : outstanding) {
       log(`    ${describeOverride(override)}`);
     }
     revertTo(withoutOverridesSnapshot);
@@ -416,7 +427,7 @@ export const applyClusterFixes = ({
       status: "reverted",
       before,
       after: readDuplicates(lockPath),
-      stickyOverrides: outstanding,
+      stickyOverrides: sticky,
       plannedChangeCount: changeCount,
     };
   }

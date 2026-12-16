@@ -1,0 +1,8 @@
+{
+  "name": "b",
+  "version": "1.0.0",
+  "dependencies": {
+    "@typescript-eslint/types": "^8.40.0",
+    "@typescript-eslint/visitor-keys": "^8.40.0"
+  }
+}
