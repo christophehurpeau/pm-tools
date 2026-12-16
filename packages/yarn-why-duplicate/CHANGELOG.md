@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.2.3](https://github.com/christophehurpeau/pm-tools/compare/yarn-why-duplicate%402.2.2...yarn-why-duplicate%402.2.3) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update dependency @yarnpkg/core to v4.9.3 ([#198](https://github.com/christophehurpeau/pm-tools/issues/198))
+* **deps:** update dependency semver to v7.8.6 ([#188](https://github.com/christophehurpeau/pm-tools/issues/188))
+
 ## [2.2.2](https://github.com/christophehurpeau/pm-tools/compare/yarn-why-duplicate@2.2.1...yarn-why-duplicate@2.2.2) (2026-10-10)
 
 Note: no notable changes
