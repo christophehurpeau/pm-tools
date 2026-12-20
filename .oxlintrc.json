@@ -58,6 +58,36 @@
           }
         ]
       }
+    },
+    {
+      "files": ["packages/{pnpm-dedup,yarn-berry-deduplicate}/src/bin/*.ts"],
+      "rules": {
+        "node-js/hashbang": [
+          "error",
+          {
+            "convertPath": {
+              "src/bin/*.ts": ["^src/bin/(.+)\\.ts$", "dist/bin/$1.js"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/bun-dedup/**/*.ts"],
+      "rules": {
+        "node-js/hashbang": [
+          "error",
+          {
+            "convertPath": {
+              "src/bin/*.ts": ["^src/bin/(.+)\\.ts$", "dist/bin/$1.js"]
+            },
+            "executableMap": {
+              ".js": "bun",
+              ".ts": "bun"
+            }
+          }
+        ]
+      }
     }
   ]
 }
