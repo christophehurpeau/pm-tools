@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.2](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.1...bun-dedup%403.0.2) (2026-12-16)
+
+### Bug Fixes
+
+* **bun-dedup:** judge held overrides against the state before them
+
+## [3.0.1](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.0...bun-dedup%403.0.1) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update dependency @types/bun to v1.4.5 ([#197](https://github.com/christophehurpeau/pm-tools/issues/197))
+* **deps:** update dependency semver to v7.8.6 ([#188](https://github.com/christophehurpeau/pm-tools/issues/188))
+
+Version bump for dependency: pm-dedup-core
+
+
 ## [3.0.0](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%402.3.1...bun-dedup%403.0.0) (2026-11-03)
 
 ### ⚠ BREAKING CHANGES

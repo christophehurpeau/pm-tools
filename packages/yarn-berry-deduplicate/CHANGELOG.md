@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.0.2](https://github.com/christophehurpeau/pm-tools/compare/yarn-berry-deduplicate%408.0.1...yarn-berry-deduplicate%408.0.2) (2026-12-16)
+
+### Bug Fixes
+
+* **yarn-berry-deduplicate:** keep cluster fixes once their resolutions are removed
+
+## [8.0.1](https://github.com/christophehurpeau/pm-tools/compare/yarn-berry-deduplicate%408.0.0...yarn-berry-deduplicate%408.0.1) (2026-12-16)
+
+### Bug Fixes
+
+* **deps:** update dependency @types/bun to v1.4.5 ([#197](https://github.com/christophehurpeau/pm-tools/issues/197))
+* **deps:** update dependency semver to v7.8.6 ([#188](https://github.com/christophehurpeau/pm-tools/issues/188))
+
+Version bump for dependency: pm-dedup-core
+
+
 ## [8.0.0](https://github.com/christophehurpeau/pm-tools/compare/yarn-berry-deduplicate%407.1.1...yarn-berry-deduplicate%408.0.0) (2026-11-03)
 
 ### ⚠ BREAKING CHANGES

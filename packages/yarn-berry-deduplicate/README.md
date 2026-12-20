@@ -103,8 +103,11 @@ the leaves yarn did not merge on its own, by merging descriptors onto one entry.
 The cluster pass never moves a range you declare to another major — a `0.x` minor counts as one, as in a caret range. A downgrade is never applied; an upgrade only with `--dedupe-by-direct-major-bump`. Either is listed in the plan instead.
 
 The cluster pass writes `resolutions` in the workspace root `package.json` as
-scaffolding only: it re-resolves without them, and a fix that yarn resolves back
-away from once the resolution is gone is reverted rather than applied. A dedupe
+scaffolding only: it removes them, locks each declared range they repointed on
+the version they chose (yarn keys the lockfile by the rewritten descriptor, so
+the range would otherwise resolve afresh to the highest version it accepts),
+re-resolves, and a fix that yarn resolves back away from is reverted rather than
+applied. A dedupe
 that needs a standing `resolutions` entry is not one this tool makes.
 
 A run that changes something ends with what it merged, one line per package:

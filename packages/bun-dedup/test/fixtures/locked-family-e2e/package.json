@@ -1,0 +1,7 @@
+{
+  "name": "bun-dedup-e2e",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}
