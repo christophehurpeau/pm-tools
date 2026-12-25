@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.0](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.2...bun-dedup%404.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** drop Node 22, engines.node is now ^24.24.0 || >=26.15.0
+
+### Features
+
+* **deps:** update dependency @types/bun to v1.5.0 ([#211](https://github.com/christophehurpeau/pm-tools/issues/211))
+
+### Miscellaneous Chores
+
+* **deps:** update @pob/root to 30.0.0 ([#215](https://github.com/christophehurpeau/pm-tools/issues/215))
+
+Version bump for dependency: pm-dedup-core
+
+
 ## [3.0.2](https://github.com/christophehurpeau/pm-tools/compare/bun-dedup%403.0.1...bun-dedup%403.0.2) (2026-12-16)
 
 ### Bug Fixes
