@@ -39,7 +39,8 @@
     "lint:oxlint": "bun run --cwd '../..' oxlint --quiet 'packages/pm-dedup-core'",
     "test": "bun run --cwd '../..' test -- 'packages/pm-dedup-core'",
     "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc:go": "tsc",
+    "watch": "tsrs --watch"
   },
   "dependencies": {
     "picomatch": "4.0.7",
