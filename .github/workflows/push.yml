@@ -10,7 +10,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [22.x, 24.x]
+        node-version: [24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -34,22 +34,22 @@ jobs:
 
       - name: Format
         run: bun run format:check
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Typescript
         run: bun run tsc
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Oxlint
         run: bun run lint:oxlint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Eslint
         run: bun run lint:eslint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Check nothing was forgotten before commit
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
         run: bun run repository-check-dirty
 
       - name: Test
