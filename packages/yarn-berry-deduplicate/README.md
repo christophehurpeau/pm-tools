@@ -188,7 +188,7 @@ union unrelated packages into a family: `eslint-plugin-x@9.0.0` peer-depending o
   reads an installed tree — the same fixes apply either way.
 - Non-npm protocols (`workspace:`, `patch:`, `portal:`, git…) are parsed and
   reported but never merged: only `npm:` resolutions are semver-comparable.
-- The bins run on node (`>=22.18.0`), not on bun.
+- The bins run on node (see `engines.node` in `package.json`), not on bun.
 
 ## API
 
