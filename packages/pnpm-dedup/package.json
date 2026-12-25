@@ -49,7 +49,8 @@
     "lint:oxlint": "bun run --cwd '../..' oxlint --quiet 'packages/pnpm-dedup'",
     "test": "bun run --cwd '../..' test -- 'packages/pnpm-dedup'",
     "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc:go": "tsc",
+    "watch": "tsrs --watch"
   },
   "dependencies": {
     "ci-info": "4.5.0",

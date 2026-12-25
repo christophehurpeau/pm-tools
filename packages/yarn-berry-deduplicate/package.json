@@ -52,7 +52,8 @@
     "lint:oxlint": "bun run --cwd '../..' oxlint --quiet 'packages/yarn-berry-deduplicate'",
     "test": "bun run --cwd '../..' test -- 'packages/yarn-berry-deduplicate'",
     "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc:go": "tsc",
+    "watch": "tsrs --watch"
   },
   "dependencies": {
     "@yarnpkg/parsers": "3.1.0",
