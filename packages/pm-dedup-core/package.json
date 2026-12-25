@@ -39,7 +39,6 @@
     "lint:oxlint": "bun run --cwd '../..' oxlint --quiet 'packages/pm-dedup-core'",
     "test": "bun run --cwd '../..' test -- 'packages/pm-dedup-core'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "tsrs --watch"
   },
   "dependencies": {
@@ -50,7 +49,6 @@
   "devDependencies": {
     "@types/bun": "1.5.0",
     "@types/picomatch": "4.0.3",
-    "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
