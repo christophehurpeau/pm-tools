@@ -100,6 +100,6 @@ colors off, `FORCE_COLOR` turns them on. Every renderer takes the resulting
 
 ### Runtime
 
-Node only (`>=22.18.0`), so the pnpm and yarn tools can depend on it: no
+Node only (see `engines.node` in `package.json`), so the pnpm and yarn tools can depend on it: no
 `Bun.*`, no `bun` imports. Tests run under `bun test` like the rest of the
 monorepo.

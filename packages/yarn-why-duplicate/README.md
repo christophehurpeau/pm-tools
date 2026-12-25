@@ -62,7 +62,7 @@ merged — and its sibling `yarn-berry-deduplicate` applies the merges.
   `readAndParseYarnWhy` → `identifyDuplicates` → `displayDuplicates`, each in
   its own file under `lib/` and each unit-tested against recorded `yarn why`
   output in `test/fixtures/`.
-- Plain JavaScript, no TypeScript and no build; node `>=22.18.0`.
+- Plain JavaScript, no TypeScript and no build; node (see `engines.node` in `package.json`).
 - `Found N versions` counts every version of the named package, duplicated or
   not — one version is a normal answer, not an error.
 - Colors and descriptor formatting come from `@yarnpkg/core`, configured from

@@ -218,7 +218,7 @@ other reasons, which is why recovering it changes the fixes.
   loudly rather than passing silently.
 - Non-npm resolutions (`link:`, git, tarball…) are parsed and reported but never
   merged: only semver-comparable npm versions are.
-- Node only (`>=22.18.0`), no bun runtime dependency, despite the monorepo being
+- Node only (see `engines.node` in `package.json`), no bun runtime dependency, despite the monorepo being
   developed with bun.
 
 ## API
