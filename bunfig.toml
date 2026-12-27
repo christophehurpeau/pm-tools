@@ -3,30 +3,23 @@
 # Only install package versions published at least 2.5 days ago
 minimumReleaseAge = 216000 # seconds
 minimumReleaseAgeExcludes = [
-  "@pob/codemods",
-  "@pob/commitlint-config",
-  "@pob/esbuild",
   "@pob/eslint-config",
-  "@pob/eslint-config-typescript",
-  "@pob/eslint-config-typescript-react",
   "@pob/eslint-plugin",
-  "@pob/pretty-pkg",
-  "@pob/rollup",
-  "@pob/rollup-esbuild",
-  "@pob/rollup-typescript",
   "@pob/root",
-  "@pob/sort-object",
-  "@pob/sort-pkg",
   "@pob/version",
-  "pob",
   "pob-dependencies",
   "check-package-dependencies",
-  "alouette",
-  "alouette-icons",
+  "pnpm-dedup",
+  "yarn-berry-deduplicate",
+  "bun-dedup",
+  "pm-dedup-core",
+  "yarn-why-duplicate",
   "nightingale",
-  "nightingale-logger",
   "nightingale-levels",
+  "nightingale-logger",
   "nightingale-types",
+  "@reviewtools/cli",
+  "@reviewtools/shared",
 ]
 
 [test]
