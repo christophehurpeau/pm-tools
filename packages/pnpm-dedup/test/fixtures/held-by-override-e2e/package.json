@@ -1,0 +1,8 @@
+{
+  "name": "held-by-override-e2e",
+  "private": true,
+  "dependencies": {
+    "@tailwindcss/node": "4.3.5",
+    "lightningcss": "1.30.1"
+  }
+}

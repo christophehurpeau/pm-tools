@@ -35,6 +35,9 @@ const fixtureDir = fileURLToPath(
 const lockedFamilyFixtureDir = fileURLToPath(
   new URL("../test/fixtures/locked-family-e2e", import.meta.url),
 );
+const heldFixtureDir = fileURLToPath(
+  new URL("../test/fixtures/held-by-override-e2e", import.meta.url),
+);
 // the built bin, the one the `bin` field points at: from `src` it is one level
 // up, and the compiled copy of this file sits beside it
 const dedupeBin = ((): string => {
@@ -238,6 +241,37 @@ suite("pnpm-dedupe end to end", () => {
 
       const check = dedupe(dir, "--check");
       strictEqual(check.status, 0, check.output);
+    },
+  );
+
+  // the workspace pins lightningcss 1.30.1 and an override holds it there,
+  // beside the 1.33.0 `@tailwindcss/node` pins
+  it(
+    "leaves a version held by a user override alone",
+    { timeout: 180_000 },
+    () => {
+      const dir = projects.create();
+      cpSync(heldFixtureDir, dir, { recursive: true });
+      const paths = ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"];
+      const contentsOf = (): string[] =>
+        paths.map((path) => readFileSync(join(dir, path), "utf8"));
+      const before = contentsOf();
+
+      const installed = install(dir, "--frozen-lockfile");
+      strictEqual(installed.status, 0, installed.output);
+
+      const check = dedupe(dir, "--check");
+      strictEqual(check.status, 0, check.output);
+      ok(
+        check.output.includes(
+          'lightningcss: override "lightningcss@~1.30.1" holds it at 1.30.1 — not moved to 1.33.0',
+        ),
+        check.output,
+      );
+
+      const applied = dedupe(dir);
+      strictEqual(applied.status, 0, applied.output);
+      deepStrictEqual(contentsOf(), before);
     },
   );
 });

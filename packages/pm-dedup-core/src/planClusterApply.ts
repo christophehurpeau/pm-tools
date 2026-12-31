@@ -1,7 +1,11 @@
+import { posix } from "node:path";
 import type {
   ClusterFix,
+  ClusterHeldMember,
+  ClusterHoldAlignment,
   ClusterMajorChange,
 } from "./identifyLockstepClusterFixes.ts";
+import { nextSelector } from "./workspaceManifest.ts";
 import type { WorkspaceRangeEdit } from "./workspaceManifest.ts";
 
 export interface PlannedManifestEdit extends WorkspaceRangeEdit {
@@ -24,6 +28,7 @@ export interface ClusterApplyPlan {
   // workspace changes carrying no importer reference, which cannot be applied
   unresolvableChanges: string[];
   majorChanges: ClusterMajorChange[];
+  heldMembers: ClusterHeldMember[];
 }
 
 export const majorChangeWording = (
@@ -40,6 +45,23 @@ export const describeMajorChange = (change: ClusterMajorChange): string => {
   const { verb, outcome } = majorChangeWording(change.direction);
   return `${change.packageName} in ${change.requester}: "${change.range}" -> "${change.to}" would ${verb} a major — ${outcome}`;
 };
+
+const describeAlignment = (change: ClusterHoldAlignment): string => {
+  const manifest = change.workspace
+    ? posix.join(change.workspace.path, "package.json")
+    : change.requester;
+  return `To dedupe, set "${change.packageName}": "${change.range}" -> "${nextSelector(change.range, change.to)}" in ${manifest} (${change.direction}grade)`;
+};
+
+// One line for what the hold keeps, then one per edit only the user can decide.
+export const describeHeldMember = (
+  { hold, to, alignments }: ClusterHeldMember,
+  indent = "    ",
+): string =>
+  [
+    `${hold.packageName}: ${hold.source} holds it at ${hold.version}${to === null ? "" : ` — not moved to ${to}`}`,
+    ...alignments.map((change) => `${indent}${describeAlignment(change)}`),
+  ].join("\n");
 
 /**
  * Turn the detector's records into the two edits every package manager
@@ -68,6 +90,7 @@ export const planClusterApply = (
   const unresolvableChanges: string[] = [];
   const conflicts: ClusterApplyPlan["conflicts"] = [];
   const majorChanges: ClusterMajorChange[] = [];
+  const heldMembers: ClusterHeldMember[] = [];
   const overrides = new Map<string, PlannedOverride>();
 
   const addOverride = (
@@ -97,6 +120,7 @@ export const planClusterApply = (
 
   for (const fix of fixes) {
     majorChanges.push(...fix.majorChanges);
+    heldMembers.push(...fix.heldMembers);
     if (!fix.applicable || fix.target === null) continue;
 
     for (const change of fix.workspaceChanges) {
@@ -128,5 +152,6 @@ export const planClusterApply = (
     conflicts,
     unresolvableChanges,
     majorChanges,
+    heldMembers,
   };
 };

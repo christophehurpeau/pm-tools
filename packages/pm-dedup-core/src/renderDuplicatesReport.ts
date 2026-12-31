@@ -5,7 +5,7 @@ import type {
   ClusterFix,
 } from "./identifyLockstepClusterFixes.ts";
 import { stylePackageName, stylePackageReference } from "./packageStyles.ts";
-import { majorChangeWording } from "./planClusterApply.ts";
+import { describeHeldMember, majorChangeWording } from "./planClusterApply.ts";
 import { createColorize, shouldColorize } from "./reportColors.ts";
 import type { Colorize } from "./reportColors.ts";
 import { columnWidth, listText, padTo, plural } from "./reportText.ts";
@@ -518,6 +518,13 @@ const renderCluster = (
       log(
         `    - ${color("dim", change.requester)} requires ${stylePackageName(color, change.packageName)} ${color("yellow", `"${change.range}"`)} -> would ${verb} to ${color("red", change.to)} ${color("dim", `(${outcome})`)}`,
       );
+    }
+  }
+
+  if (fix.heldMembers.length > 0) {
+    log(`  ${color("dim", "Held at a version:")}`);
+    for (const held of fix.heldMembers) {
+      log(`    - ${describeHeldMember(held, "      ")}`);
     }
   }
 
