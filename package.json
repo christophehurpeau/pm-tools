@@ -30,7 +30,7 @@
     "tsc": "tsrs -b"
   },
   "devDependencies": {
-    "@pob/eslint-config": "69.1.0",
+    "@pob/eslint-config": "69.2.0",
     "@pob/root": "31.3.0",
     "eslint": "10.17.0",
     "tsrs": "7.1.0",
