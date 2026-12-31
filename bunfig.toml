@@ -3,10 +3,15 @@
 # Only install package versions published at least 2.5 days ago
 minimumReleaseAge = 216000 # seconds
 minimumReleaseAgeExcludes = [
+  "@pob/codemods",
   "@pob/eslint-config",
+  "@pob/eslint-config-typescript-react",
   "@pob/eslint-plugin",
   "@pob/root",
+  "@pob/sort-object",
+  "@pob/sort-pkg",
   "@pob/version",
+  "pob",
   "pob-dependencies",
   "check-package-dependencies",
   "pnpm-dedup",
