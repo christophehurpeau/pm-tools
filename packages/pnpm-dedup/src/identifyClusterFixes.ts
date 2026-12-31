@@ -10,6 +10,7 @@ import type {
 } from "pm-dedup-core";
 import type { PackagesMap } from "./helpers/buildPnpmPackagesMap.ts";
 import { collectDependentRanges } from "./helpers/collectDependentRanges.ts";
+import { collectOverrideHolds } from "./helpers/collectOverrideHolds.ts";
 import type { ManifestReader } from "./helpers/readInstalledManifest.ts";
 import { toLockstepGraph } from "./helpers/toLockstepGraph.ts";
 import type { PnpmLockFile } from "./pnpmLockTypes.ts";
@@ -89,7 +90,10 @@ export const identifyClusterFixes = (
   lock: PnpmLockFile,
   packagesMap: PackagesMap,
   readManifest: ManifestReader,
-  options: IdentifyLockstepClusterFixesOptions = {},
+  {
+    holds = collectOverrideHolds(lock),
+    ...options
+  }: IdentifyLockstepClusterFixesOptions = {},
 ): ClusterFix[] => {
   const lockstepClusters = buildLockstepClusters(
     toLockstepGraph(lock, packagesMap),
@@ -106,15 +110,18 @@ export const identifyClusterFixes = (
     clusters,
     toClusterMembers(packagesMap, memberNames),
     toClusterDependents(lock, memberNames, readManifest),
-    options,
+    { ...options, holds },
     // A lone duplicate that only converges by editing a range the workspace
     // declares is an upgrade of a direct dependency, not a dedupe: that pin is
     // the whole decision here, where in a family it is one constraint among
     // many. Left to the user — held back across a major or not, or
-    // `--dedupe-by-direct-major-bump` would be offered for an edit this drops.
+    // `--dedupe-by-direct-major-bump` would be offered for an edit this drops,
+    // and a hold named as what prevents it.
   ).filter(
     (fix) =>
       fix.members.length > 1 ||
-      (fix.workspaceChanges.length === 0 && fix.majorChanges.length === 0),
+      (fix.workspaceChanges.length === 0 &&
+        fix.majorChanges.length === 0 &&
+        fix.heldMembers.every((held) => held.workspaceChanges.length === 0)),
   );
 };

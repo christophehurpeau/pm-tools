@@ -1,7 +1,7 @@
 import { describe, it } from "bun:test";
 import { deepStrictEqual } from "node:assert/strict";
 import type { ClusterFix } from "./identifyLockstepClusterFixes.ts";
-import { planClusterApply } from "./planClusterApply.ts";
+import { describeHeldMember, planClusterApply } from "./planClusterApply.ts";
 
 const fix = (overrides: Partial<ClusterFix>): ClusterFix => ({
   members: [],
@@ -16,6 +16,7 @@ const fix = (overrides: Partial<ClusterFix>): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: [],
   externalConstraints: [],
   needsRoundTrip: false,
@@ -171,6 +172,30 @@ describe("planClusterApply", () => {
 
     deepStrictEqual(plan.overrides, [
       { packageName: "leaf", version: "1.0.0", reason: "reuse" },
+    ]);
+  });
+
+  it("carries the members a hold keeps back, and names the hold", () => {
+    const plan = planClusterApply([
+      fix({
+        heldMembers: [
+          {
+            hold: {
+              packageName: "native",
+              version: "1.30.1",
+              source: 'override "bundler>native"',
+            },
+            to: "1.33.0",
+            workspaceChanges: [],
+          },
+        ],
+      }),
+    ]);
+
+    deepStrictEqual(plan.manifestEdits, []);
+    deepStrictEqual(plan.overrides, []);
+    deepStrictEqual(plan.heldMembers.map(describeHeldMember), [
+      'native: override "bundler>native" holds it at 1.30.1 — not moved to 1.33.0',
     ]);
   });
 });

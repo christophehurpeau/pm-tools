@@ -1,5 +1,5 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ import type {
   DuplicateSnapshot,
   VersionsSnapshot,
 } from "pm-dedup-core";
-import { applyClusterFixes } from "./applyClusterFixes.ts";
+import { applyClusterFixes, createFixesReader } from "./applyClusterFixes.ts";
 import type { DependentRangesMap } from "./helpers/collectDependentRanges.ts";
 import { createTempProjects } from "./helpers/tempProjects.ts";
 
@@ -25,6 +25,7 @@ const fix = (overrides: Partial<ClusterFix>): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: [],
   externalConstraints: [],
   needsRoundTrip: false,
@@ -919,5 +920,57 @@ describe("applyClusterFixes", () => {
       }).status,
       "nothing-to-do",
     );
+  });
+
+  const heldFixtureDir = fileURLToPath(
+    new URL("../test/fixtures/held-by-override-e2e", import.meta.url),
+  );
+
+  it("names the override that holds a family instead of planning around it", () => {
+    const logs: string[] = [];
+
+    const outcome = applyClusterFixes({
+      projectDir: heldFixtureDir,
+      dryRun: true,
+      color: false,
+      log: (message = "") => logs.push(message),
+      pnpmVersion: () => "11.17.0",
+      resolve: () => {
+        throw new Error("a dry run must not resolve");
+      },
+    });
+
+    strictEqual(outcome.plannedChangeCount, 0);
+    deepStrictEqual(logs, [
+      '  - lightningcss: override "lightningcss@~1.30.1" holds it at 1.30.1 — not moved to 1.33.0',
+      "Nothing to dedupe.",
+    ]);
+  });
+
+  it("does not take an override written during the run for a hold", () => {
+    const dir = projects.create();
+    cpSync(heldFixtureDir, dir, { recursive: true });
+    const lockPath = join(dir, "pnpm-lock.yaml");
+    const userLock = readFileSync(lockPath, "utf8").replace(
+      "overrides:\n  lightningcss@~1.30.1: 1.30.1\n\n",
+      "",
+    );
+    ok(!userLock.includes("overrides:"));
+    writeFileSync(lockPath, userLock);
+
+    const readFixes = createFixesReader();
+    const before = readFixes(dir);
+    strictEqual(before[0]?.workspaceChanges.length, 1);
+
+    writeFileSync(
+      lockPath,
+      userLock.replace(
+        "importers:\n",
+        "overrides:\n  lightningcss@: 1.30.1\n\nimporters:\n",
+      ),
+    );
+    deepStrictEqual(readFixes(dir), before);
+    // the same lockfile, read by a run that starts from it
+    strictEqual(createFixesReader()(dir)[0]?.workspaceChanges.length, 0);
   });
 });

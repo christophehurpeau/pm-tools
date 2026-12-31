@@ -34,6 +34,7 @@ const clusterFix = (overrides: Partial<ClusterFix> = {}): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: ["metro"],
   externalConstraints: [metroPin],
   needsRoundTrip: true,
@@ -524,6 +525,33 @@ describe("renderDuplicatesReport", () => {
     ok(
       output.includes(
         '    - package.json in devDependencies requires markuplint "^5.0.0" -> would downgrade to 4.18.3 (left as is)\n',
+      ),
+    );
+  });
+
+  it("renders the members a hold keeps back", () => {
+    const output = render({
+      clusterFixes: [
+        clusterFix({
+          applicable: false,
+          target: null,
+          heldMembers: [
+            {
+              hold: {
+                packageName: "metro",
+                version: "0.84.5",
+                source: 'override "app>metro"',
+              },
+              to: "0.84.6",
+              workspaceChanges: [],
+            },
+          ],
+        }),
+      ],
+    });
+    ok(
+      output.includes(
+        '  Held at a version:\n    - metro: override "app>metro" holds it at 0.84.5 — not moved to 0.84.6\n',
       ),
     );
   });

@@ -175,6 +175,15 @@ for nothing. Each package left unmerged is reported with the edges that keep it
 apart, in two groups: _not merged even with an override_ (a declared range
 rejects the version) and _pnpm resolves these back without an override_.
 
+An exact version in a `package.json` is a preference: it is edited, as a last
+resort, when nothing else merges its family. To keep a version for good, also set
+it by an override in `pnpm-workspace.yaml`, under any key form (`name`,
+`name@range`, `parent>name`): the pass then never moves the package off it, nor
+the family members that version pins, and the plan names the override. An
+override to a range (`"^1.2.0"`) holds nothing. Overrides are read from
+`pnpm-lock.yaml`, where pnpm records them, so run `pnpm install` after changing
+one.
+
 An open range that resolved past the version the workspace pins (`"*"` on 0.87.0
 beside a pinned 0.84.5) is reported by `pnpm-why-duplicate` but never planned:
 pnpm resolves an open range to the highest copy still in the tree, so pointing

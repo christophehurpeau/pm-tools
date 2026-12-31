@@ -20,11 +20,13 @@ export type {
   ClusterExcludedMember,
   ClusterExternalConstraint,
   ClusterFix,
+  ClusterHeldMember,
   ClusterMajorChange,
   ClusterMember,
   ClusterMemberVersions,
   ClusterMembersMap,
   ClusterReuseFix,
+  ClusterVersionHold,
   ClusterWorkspaceChange,
   ClusterWorkspaceRef,
   IdentifyLockstepClusterFixesOptions,
@@ -116,7 +118,11 @@ export { captureFiles, restoreFiles } from "./fileSnapshot.ts";
 export type { FileSnapshot } from "./fileSnapshot.ts";
 export { applyWorkspaceRangeEdit, nextSelector } from "./workspaceManifest.ts";
 export type { WorkspaceRangeEdit } from "./workspaceManifest.ts";
-export { describeMajorChange, planClusterApply } from "./planClusterApply.ts";
+export {
+  describeHeldMember,
+  describeMajorChange,
+  planClusterApply,
+} from "./planClusterApply.ts";
 export type {
   ClusterApplyPlan,
   PlannedManifestEdit,

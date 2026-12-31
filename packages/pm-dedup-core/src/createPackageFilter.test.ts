@@ -20,6 +20,7 @@ const clusterFix = (members: string[]): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: [],
   externalConstraints: [],
   needsRoundTrip: false,

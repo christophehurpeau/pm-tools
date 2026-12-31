@@ -88,6 +88,7 @@ const clusterFix = (overrides: Partial<ClusterFix> = {}): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: ["metro"],
   externalConstraints: [],
   needsRoundTrip: true,

@@ -4,6 +4,7 @@ import {
   applyWorkspaceRangeEdit,
   captureFiles,
   createPackageFilter,
+  describeHeldMember,
   describeMajorChange,
   describeSkippedClusterFix,
   diffDuplicates,
@@ -33,6 +34,7 @@ import type {
 import { buildPnpmPackagesMap } from "./helpers/buildPnpmPackagesMap.ts";
 import { collectDependentRanges } from "./helpers/collectDependentRanges.ts";
 import type { DependentRangesMap } from "./helpers/collectDependentRanges.ts";
+import { collectOverrideHolds } from "./helpers/collectOverrideHolds.ts";
 import { describeUnheldOverride } from "./helpers/describeUnheldOverride.ts";
 import { readDuplicateSnapshot } from "./helpers/duplicateSnapshot.ts";
 import { parsePnpmLockPackages } from "./helpers/parsePnpmLockPackages.ts";
@@ -98,17 +100,22 @@ export interface ApplyClusterFixesOptions {
   color?: boolean;
 }
 
-const defaultReadFixes = (
-  projectDir: string,
-  options: IdentifyLockstepClusterFixesOptions,
-): ClusterFix[] => {
-  const lock = readPnpmLock(lockPathOf(projectDir));
-  return identifyClusterFixes(
-    lock,
-    buildPnpmPackagesMap(parsePnpmLockPackages(lock)),
-    createManifestReader(projectDir),
-    options,
-  );
+// The holds are those of the first read: a run writes overrides of its own, and
+// pnpm records them in the lockfile beside the user's.
+export const createFixesReader = (
+  options: IdentifyLockstepClusterFixesOptions = {},
+): ((projectDir: string) => ClusterFix[]) => {
+  let holds = options.holds;
+  return (projectDir) => {
+    const lock = readPnpmLock(lockPathOf(projectDir));
+    holds ??= collectOverrideHolds(lock);
+    return identifyClusterFixes(
+      lock,
+      buildPnpmPackagesMap(parsePnpmLockPackages(lock)),
+      createManifestReader(projectDir),
+      { ...options, holds },
+    );
+  };
 };
 
 const manifestPathOf = (projectDir: string, importerPath: string): string =>
@@ -154,8 +161,7 @@ export const applyClusterFixes = ({
   // honest thing to verify against.
   resolve = () => runPnpm(["dedupe"], { cwd: projectDir }).status,
   dedupeByDirectMajorBump = false,
-  readFixes = (dir: string) =>
-    defaultReadFixes(dir, { dedupeByDirectMajorBump }),
+  readFixes = createFixesReader({ dedupeByDirectMajorBump }),
   readDuplicates = readDuplicateSnapshot,
   readVersions = readVersionsSnapshot,
   readDependentRanges = defaultReadDependentRanges,
@@ -193,6 +199,7 @@ export const applyClusterFixes = ({
   const skipped = [
     ...filteredOut.map(describeSkippedClusterFix),
     ...plan.majorChanges.map(describeMajorChange),
+    ...plan.heldMembers.map(describeHeldMember),
     ...plan.unresolvableChanges.map(
       (unresolvable) => `${unresolvable}: no workspace file recorded for it`,
     ),

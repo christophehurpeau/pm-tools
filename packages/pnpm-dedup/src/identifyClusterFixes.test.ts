@@ -444,4 +444,83 @@ describe("identifyClusterFixes", () => {
     strictEqual(fix.target, null);
     deepStrictEqual(fix.convergentMembers, []);
   });
+
+  // the workspace pins lightningcss 1.30.1, `@tailwindcss/node` pins 1.33.0
+  describe("with a user override on the pinned version", () => {
+    const lightningcssFix = (
+      overrides: Record<string, string> | undefined,
+    ): ClusterFix => {
+      const lock = {
+        ...readPnpmLock(
+          fixturesBase("../test/fixtures/held-by-override-e2e/pnpm-lock.yaml"),
+        ),
+        overrides,
+      };
+      const [fix, ...others] = identifyClusterFixes(
+        lock,
+        buildPnpmPackagesMap(parsePnpmLockPackages(lock)),
+        () => undefined,
+      );
+      ok(fix);
+      deepStrictEqual(others, []);
+      return fix;
+    };
+    const editsOf = (fix: ClusterFix): string[] =>
+      fix.workspaceChanges.map(
+        (change) => `${change.packageName} ${change.range} -> ${change.to}`,
+      );
+
+    it("proposes editing the pin when no override names the package", () => {
+      const unrelated: (Record<string, string> | undefined)[] = [
+        undefined,
+        { "lightningcss>detect-libc": "2.0.3" },
+        { lightningcss: "^1.30.1" },
+      ];
+      for (const overrides of unrelated) {
+        const fix = lightningcssFix(overrides);
+        deepStrictEqual(editsOf(fix), ["lightningcss 1.30.1 -> 1.33.0"]);
+        strictEqual(fix.convergentMembers.length, 11);
+        deepStrictEqual(fix.heldMembers, []);
+      }
+    });
+
+    for (const key of [
+      "lightningcss",
+      "lightningcss@~1.30.1",
+      "@expo/metro-config>lightningcss",
+      "@expo/metro-config@>=58 <59>lightningcss@^1",
+    ]) {
+      it(`leaves the family alone under the key "${key}"`, () => {
+        const fix = lightningcssFix({ [key]: "1.30.1" });
+
+        strictEqual(fix.applicable, false);
+        deepStrictEqual(editsOf(fix), []);
+        deepStrictEqual(fix.convergentMembers, []);
+        deepStrictEqual(
+          fix.heldMembers.map(({ hold, to }) => [hold.source, to]),
+          [[`override "${key}"`, "1.33.0"]],
+        );
+      });
+    }
+  });
+
+  it("leaves a held lone duplicate whose pin would have to move unreported", () => {
+    const lock = {
+      ...readPnpmLock(
+        fixturesBase(
+          "../test/fixtures/duplicated-printable-shell-command/pnpm-lock.yaml",
+        ),
+      ),
+      overrides: { "printable-shell-command@~5.0.0": "5.0.7" },
+    };
+
+    deepStrictEqual(
+      identifyClusterFixes(
+        lock,
+        buildPnpmPackagesMap(parsePnpmLockPackages(lock)),
+        readStubbedManifest,
+      ),
+      [],
+    );
+  });
 });

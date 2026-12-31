@@ -925,6 +925,185 @@ describe("identifyLockstepClusterFixes", () => {
     ).toEqual(["0.84.5 -> 0.87.0 up"]);
   });
 
+  // `app` pins native 1.30.1 and `tool` holds 1.33.0: the family only converges
+  // by editing the pin
+  const nativeFix = (options?: IdentifyLockstepClusterFixesOptions) =>
+    identifyLockstepClusterFixes(
+      [["native", "native-darwin", "native-types"]],
+      {
+        native: { npmVersions: ["1.30.1", "1.33.0"], resolutionCount: 2 },
+        "native-darwin": {
+          npmVersions: ["1.30.1", "1.33.0"],
+          resolutionCount: 2,
+        },
+        "native-types": {
+          npmVersions: ["1.30.1", "1.33.0"],
+          resolutionCount: 2,
+        },
+      },
+      dependents([
+        [
+          "native",
+          [
+            {
+              requester: "app in dependencies",
+              range: "1.30.1",
+              resolvedVersion: "1.30.1",
+              workspace: { path: "app", depType: "dependencies" },
+            },
+            {
+              requester: "bundler@1.0.0",
+              requesterName: "bundler",
+              range: "^1.30.1",
+              resolvedVersion: "1.30.1",
+            },
+            {
+              requester: "tool@1.0.0",
+              requesterName: "tool",
+              range: "^1.33.0",
+              resolvedVersion: "1.33.0",
+            },
+          ],
+        ],
+        [
+          "native-darwin",
+          [
+            {
+              requester: "native@1.30.1",
+              requesterName: "native",
+              range: "1.30.1",
+            },
+            {
+              requester: "native@1.33.0",
+              requesterName: "native",
+              range: "1.33.0",
+            },
+          ],
+        ],
+        [
+          "native-types",
+          [
+            {
+              requester: "bundler@1.0.0",
+              requesterName: "bundler",
+              range: "^1.30.1",
+              resolvedVersion: "1.30.1",
+            },
+            {
+              requester: "tool@1.0.0",
+              requesterName: "tool",
+              range: "^1.33.0",
+              resolvedVersion: "1.33.0",
+            },
+          ],
+        ],
+      ]),
+      options,
+    )[0]!;
+  const nativeHold = {
+    packageName: "native",
+    version: "1.30.1",
+    source: 'override "bundler>native"',
+  };
+
+  it("proposes editing an exact pin nothing holds", () => {
+    const fix = nativeFix();
+
+    expect(fix.target).toBe("1.33.0");
+    expect(fix.convergentMembers).toEqual([
+      "native",
+      "native-darwin",
+      "native-types",
+    ]);
+    expect(
+      fix.workspaceChanges.map((change) => `${change.range} -> ${change.to}`),
+    ).toEqual(["1.30.1 -> 1.33.0"]);
+    expect(fix.heldMembers).toEqual([]);
+  });
+
+  it("keeps a held version, and the siblings it pins, out of the convergence", () => {
+    const fix = nativeFix({ holds: [nativeHold] });
+
+    expect(fix.workspaceChanges).toEqual([]);
+    // nothing pins native-types to the held copy: it still converges
+    expect(fix.target).toBe("1.33.0");
+    expect(fix.convergentMembers).toEqual(["native-types"]);
+    expect(fix.reResolutionSet).toEqual([]);
+    expect(fix.excludedMembers.map((member) => member.packageName)).toEqual([
+      "native",
+      "native-darwin",
+    ]);
+    expect(
+      fix.heldMembers.map(({ hold, to, workspaceChanges }) => ({
+        hold,
+        to,
+        edits: workspaceChanges.map((change) => change.requester),
+      })),
+    ).toEqual([
+      { hold: nativeHold, to: "1.33.0", edits: ["app in dependencies"] },
+    ]);
+  });
+
+  it("ignores a hold on a version that is not installed, or that is the target", () => {
+    for (const version of ["1.29.0", "1.33.0"]) {
+      const fix = nativeFix({ holds: [{ ...nativeHold, version }] });
+
+      expect(fix.convergentMembers).toHaveLength(3);
+      expect(fix.workspaceChanges).toHaveLength(1);
+      expect(fix.heldMembers).toEqual([]);
+    }
+  });
+
+  it("does not offer the major upgrade of a held version", () => {
+    const hold = { packageName: "leaf", version: "1.0.0", source: "override" };
+
+    expect(pinChangeFix({ holds: [hold] }).majorChanges).toEqual([]);
+    const allowed = pinChangeFix({
+      holds: [hold],
+      dedupeByDirectMajorBump: true,
+    });
+    expect(allowed.workspaceChanges).toEqual([]);
+    expect(allowed.heldMembers.map(({ to }) => to)).toEqual(["2.0.0"]);
+  });
+
+  it("never repoints an open range away from a held version", () => {
+    const fixWith = (holds: IdentifyLockstepClusterFixesOptions["holds"]) =>
+      identifyLockstepClusterFixes(
+        [["leaf"]],
+        { leaf: { npmVersions: ["1.0.0", "1.1.0"], resolutionCount: 2 } },
+        dependents([
+          [
+            "leaf",
+            [
+              {
+                requester: "package.json",
+                range: "1.1.0",
+                resolvedVersion: "1.1.0",
+              },
+              {
+                requester: "plugin@1",
+                requesterName: "plugin",
+                range: "*",
+                resolvedVersion: "1.0.0",
+              },
+            ],
+          ],
+        ]),
+        { holds },
+      )[0]!;
+
+    expect(fixWith([]).reuseFixes).toHaveLength(1);
+    expect(
+      fixWith([
+        {
+          packageName: "leaf",
+          version: "1.0.0",
+          source: 'override "plugin>leaf"',
+        },
+      ]).reuseFixes,
+    ).toEqual([]);
+  });
+
   it("skips a cluster with no duplicated member", () => {
     expect(
       identifyLockstepClusterFixes(

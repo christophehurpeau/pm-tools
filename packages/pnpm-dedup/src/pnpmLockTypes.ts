@@ -39,6 +39,7 @@ export interface PnpmLockSettings {
 export interface PnpmLockFile {
   lockfileVersion: string;
   settings?: PnpmLockSettings;
+  overrides?: Record<string, string>;
   importers?: Record<string, ProjectSnapshot>;
   packages?: Record<string, PackageMeta>;
   snapshots?: Record<string, PackageSnapshot>;

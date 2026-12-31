@@ -33,6 +33,7 @@ const fixWith = (constraints: ClusterExternalConstraint[]): ClusterFix => ({
   reuseFixes: [],
   workspaceChanges: [],
   majorChanges: [],
+  heldMembers: [],
   reResolutionSet: [],
   externalConstraints: constraints,
   needsRoundTrip: false,

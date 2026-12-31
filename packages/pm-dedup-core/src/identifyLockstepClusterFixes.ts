@@ -33,7 +33,26 @@ export interface ClusterMajorChange extends ClusterWorkspaceChange {
   direction: "down" | "up";
 }
 
+// A version the user holds a package at by a decision of its own (an override),
+// which a dedupe must not undo.
+export interface ClusterVersionHold {
+  packageName: string;
+  version: string;
+  // where the hold is written, as the reports name it
+  source: string;
+}
+
+// A member that would have moved to `to` without the hold.
+export interface ClusterHeldMember {
+  hold: ClusterVersionHold;
+  to: string;
+  // the workspace ranges that move would have edited
+  workspaceChanges: ClusterWorkspaceChange[];
+}
+
 export interface IdentifyLockstepClusterFixesOptions {
+  // binds like a third-party range, as long as the held version is installed
+  holds?: ClusterVersionHold[];
   // lets an upgrade of the user's major through; a downgrade never is
   dedupeByDirectMajorBump?: boolean;
 }
@@ -121,6 +140,8 @@ export interface ClusterFix {
   // edits the fix needs and does not get, because they cross the user's major:
   // reported, never applied
   majorChanges: ClusterMajorChange[];
+  // members a hold keeps out of the fix: reported, never moved
+  heldMembers: ClusterHeldMember[];
   // members that must be re-resolved through an install round-trip because they
   // carry an external dependent and the target version is not installed
   reResolutionSet: string[];
@@ -216,6 +237,9 @@ const directionOf = (
  *   blocks like a third-party range and the edit is reported in
  *   `majorChanges`. `dedupeByDirectMajorBump` lets an upward crossing through.
  *
+ * `holds` are the exception to the second: a version the user also holds by an
+ * override is a decision, so it blocks like a third-party range.
+ *
  * Ranges in `dependents` must be the ranges the requesters declare. A package
  * manager that only stores resolved versions in its lockfile has to recover
  * them (pnpm reads the installed manifests) or the constraints read as exact
@@ -225,7 +249,10 @@ export const identifyLockstepClusterFixes = (
   clusters: string[][],
   members: ClusterMembersMap,
   dependents: ClusterDependentsMap,
-  { dedupeByDirectMajorBump = false }: IdentifyLockstepClusterFixesOptions = {},
+  {
+    dedupeByDirectMajorBump = false,
+    holds = [],
+  }: IdentifyLockstepClusterFixesOptions = {},
 ): ClusterFix[] => {
   const fixes: ClusterFix[] = [];
 
@@ -332,6 +359,56 @@ export const identifyLockstepClusterFixes = (
       }
     }
 
+    const isInstalled = (member: string, version: string): boolean =>
+      npmVersionsOf(member).some((installed) => semver.eq(installed, version));
+
+    // a hold on a version nothing resolves to has no copy to keep
+    const installedHolds = holds.filter(
+      (hold) =>
+        memberSet.has(hold.packageName) &&
+        isInstalled(hold.packageName, hold.version),
+    );
+    for (const { packageName, version, source } of installedHolds) {
+      bindingByMember.set(packageName, [
+        ...(bindingByMember.get(packageName) ?? []),
+        {
+          requester: source,
+          requesterName: undefined,
+          packageName,
+          range: version,
+        },
+      ]);
+    }
+
+    // What the same run would move without the holds, so that a report can name
+    // the hold rather than leave a duplicate unexplained.
+    const heldMembers = ((): ClusterHeldMember[] => {
+      if (installedHolds.length === 0) return [];
+      const [unheld] = identifyLockstepClusterFixes(
+        [clusterMembers],
+        members,
+        dependents,
+        { dedupeByDirectMajorBump },
+      );
+      if (!unheld || unheld.target === null) return [];
+      const { target: to, workspaceChanges } = unheld;
+      const moved = new Set([
+        ...unheld.convergentMembers,
+        ...unheld.reResolutionSet,
+      ]);
+      return installedHolds
+        .filter(
+          (hold) => moved.has(hold.packageName) && !semver.eq(hold.version, to),
+        )
+        .map((hold) => ({
+          hold,
+          to,
+          workspaceChanges: workspaceChanges.filter(
+            (change) => change.packageName === hold.packageName,
+          ),
+        }));
+    })();
+
     const candidateVersions = [
       ...new Set(clusterMembers.flatMap(npmVersionsOf)),
     ];
@@ -388,9 +465,6 @@ export const identifyLockstepClusterFixes = (
       version: string,
       holdsBack: HoldsBack,
     ): boolean => rejectingConstraints(member, version, holdsBack).length === 0;
-
-    const isInstalled = (member: string, version: string): boolean =>
-      npmVersionsOf(member).some((installed) => semver.eq(installed, version));
 
     // A range that accepts every version the member has installed expresses no
     // preference: it cannot be the reason two copies exist, and it follows
@@ -569,6 +643,12 @@ export const identifyLockstepClusterFixes = (
       return pinned.size === 1 ? [...pinned][0]! : null;
     })();
 
+    const isHeldAt = (member: string, version: string): boolean =>
+      installedHolds.some(
+        (hold) =>
+          hold.packageName === member && semver.eq(hold.version, version),
+      );
+
     // Open ranges that accept the anchored version, carry the anchored version
     // in the lock, and still resolved somewhere else.
     const reuseFixes: ClusterReuseFix[] =
@@ -580,6 +660,7 @@ export const identifyLockstepClusterFixes = (
                   constraint.requesterName !== undefined &&
                   constraint.resolvedVersion !== undefined &&
                   !semver.eq(constraint.resolvedVersion, anchor) &&
+                  !isHeldAt(member, constraint.resolvedVersion) &&
                   accepts(anchor, constraint.range)
                     ? [
                         {
@@ -612,6 +693,7 @@ export const identifyLockstepClusterFixes = (
         reuseFixes,
         workspaceChanges: [],
         majorChanges,
+        heldMembers,
         reResolutionSet: [],
         externalConstraints,
         needsRoundTrip: false,
@@ -669,6 +751,7 @@ export const identifyLockstepClusterFixes = (
       reuseFixes: movesAnchor ? [] : reuseFixes,
       workspaceChanges,
       majorChanges,
+      heldMembers,
       reResolutionSet,
       needsRoundTrip: reResolutionSet.length > 0 || workspaceChanges.length > 0,
       externalConstraints,
