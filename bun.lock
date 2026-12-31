@@ -6,7 +6,7 @@
       "name": "pm-tools-monorepo",
       "devDependencies": {
         "@pob/eslint-config": "69.2.0",
-        "@pob/root": "31.2.0",
+        "@pob/root": "31.3.0",
         "@reviewtools/cli": "0.4.1",
         "eslint": "10.17.0",
         "tsrs": "7.1.0",
@@ -160,8 +160,6 @@
 
     "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.0", "", {}, "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="],
 
-    "@keyv/bigmap": ["@keyv/bigmap@1.3.1", "", { "dependencies": { "hashery": "^1.4.0", "hookified": "^1.15.0" }, "peerDependencies": { "keyv": "^5.6.0" } }, "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ=="],
-
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
@@ -262,7 +260,7 @@
 
     "@pob/eslint-plugin": ["@pob/eslint-plugin@68.1.0", "", { "peerDependencies": { "eslint": "^10.0.2", "typescript": ">=5.0.0 <8.0.0" }, "optionalPeers": ["typescript"] }, "sha512-s3fh1woMyerw3koi/uItA0jV8+m/TAU1Z5R9TasWxWJIAFZX9xlNBgetDOssznq5+oDq+O3/glduT44bK88Nrw=="],
 
-    "@pob/root": ["@pob/root@31.2.0", "", { "dependencies": { "@commitlint/format": "21.3.0", "@commitlint/lint": "21.3.0", "@commitlint/types": "21.3.0", "@pob/version": "10.2.2", "conventional-changelog-conventionalcommits": "^10.0.0", "conventional-changelog-writer": "^9.0.0", "conventional-commits-parser": "^7.0.0", "json5": "^2.2.3", "lint-staged": "17.7.1", "oxfmt": "0.84.0", "oxlint": "1.99.0", "oxlint-tsgolint": "7.1.2000", "picomatch": "^4.0.7", "pob-dependencies": "31.1.0", "semver": "^7.7.3", "unbash": "6.0.6" }, "bin": { "oxfmt": "./bin/oxfmt.cjs", "oxlint": "./bin/oxlint.js", "pob-docs": "./bin/pob-docs.js", "pob-version": "./bin/pob-version.js", "yarn-version": "./bin/pob-version.js", "pob-check-commit-msg": "./bin/pob-check-commit-msg.js", "pob-root-lint-staged": "./bin/pob-root-lint-staged.js", "pob-root-postinstall": "./bin/pob-root-postinstall.js", "repository-check-dirty": "./bin/repository-check-dirty.js", "pob-claude-rewrite-bash": "./bin/pob-claude-rewrite-bash.js", "pob-claude-run-lint-staged": "./bin/pob-claude-run-lint-staged.js" } }, "sha512-mY56nDQ9Q3/lPu2iTVgsR94Cp1SxRuZZ3W1iL+K8+Y3t0a1q5EU2aEghTBMWlX1Llv99HLERTUGnaTMWDlsCUw=="],
+    "@pob/root": ["@pob/root@31.3.0", "", { "dependencies": { "@commitlint/format": "21.3.0", "@commitlint/lint": "21.3.0", "@commitlint/types": "21.3.0", "@pob/version": "10.2.2", "conventional-changelog-conventionalcommits": "^10.0.0", "conventional-changelog-writer": "^9.0.0", "conventional-commits-parser": "^7.0.0", "json5": "^2.2.3", "lint-staged": "17.7.1", "oxfmt": "0.84.0", "oxlint": "1.99.0", "oxlint-tsgolint": "7.1.2000", "picomatch": "^4.0.7", "pob-dependencies": "31.2.0", "semver": "^7.7.3", "unbash": "6.0.6" }, "bin": { "oxfmt": "./bin/oxfmt.cjs", "oxlint": "./bin/oxlint.js", "pob-docs": "./bin/pob-docs.js", "pob-version": "./bin/pob-version.js", "yarn-version": "./bin/pob-version.js", "pob-check-commit-msg": "./bin/pob-check-commit-msg.js", "pob-root-lint-staged": "./bin/pob-root-lint-staged.js", "pob-root-postinstall": "./bin/pob-root-postinstall.js", "repository-check-dirty": "./bin/repository-check-dirty.js", "pob-claude-rewrite-bash": "./bin/pob-claude-rewrite-bash.js", "pob-claude-run-lint-staged": "./bin/pob-claude-run-lint-staged.js" } }, "sha512-XXi+DboKvmhUOx8FIiW0hVkJKtXeNA1QT+7QnEwr/8oQEecm07g7RrBo+cMVJ+qAMQdyL1tjSBC44rMlLk54KQ=="],
 
     "@pob/version": ["@pob/version@10.2.2", "", { "dependencies": { "commander": "15.1.0", "conventional-changelog-conventionalcommits": "10.4.3", "conventional-changelog-preset-loader": "6.0.1", "conventional-changelog-writer": "9.3.0", "conventional-commits-parser": "7.1.6", "nightingale": "19.0.1", "semver": "7.8.6" }, "bin": { "pob-version": "./dist/index-node.mjs" } }, "sha512-ky+toihTpBdZWGwDUmI/vLxYQLMVxq07q03nsX9YC6zIla2jPUUQ8rTDk4WHv98Qk+1W8PcAIlNKNGQ3AMkIvg=="],
 
@@ -692,7 +690,7 @@
 
     "pnpm-dedup": ["pnpm-dedup@workspace:packages/pnpm-dedup"],
 
-    "pob-dependencies": ["pob-dependencies@31.1.0", "", {}, "sha512-XTp6AnuY4+jqwOM8lDTssjxxsY05Brv/skdkCL0j98zV91eKdd6eLnB+6skJh4g8n3p+hLfDNgAOoonm9oACUQ=="],
+    "pob-dependencies": ["pob-dependencies@31.2.0", "", {}, "sha512-VobpN++GZlIYhuw+7koKfpmsiXNNVx5lR4mQY3bI6a6/4YT0eKScs56pB7+USvWKiWZjuryRF+vNbPolEsXcUw=="],
 
     "prelude-ls": ["prelude-ls@1.2.1", "", {}, "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g=="],
 
@@ -802,13 +800,13 @@
 
     "yocto-queue": ["yocto-queue@0.1.0", "", {}, "sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q=="],
 
+    "@cacheable/memory/@keyv/bigmap": ["@keyv/bigmap@1.3.1", "", { "dependencies": { "hashery": "^1.4.0", "hookified": "^1.15.0" }, "peerDependencies": { "keyv": "^5.6.0" } }, "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ=="],
+
     "@cacheable/memory/keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "^1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
     "@cacheable/utils/keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "^1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
     "@eslint-community/eslint-utils/eslint-visitor-keys": ["eslint-visitor-keys@3.4.3", "", {}, "sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag=="],
-
-    "@keyv/bigmap/keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "^1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
     "cacheable/keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "^1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
