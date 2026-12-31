@@ -21,6 +21,7 @@ export type {
   ClusterExternalConstraint,
   ClusterFix,
   ClusterHeldMember,
+  ClusterHoldAlignment,
   ClusterMajorChange,
   ClusterMember,
   ClusterMemberVersions,

@@ -524,7 +524,7 @@ const renderCluster = (
   if (fix.heldMembers.length > 0) {
     log(`  ${color("dim", "Held at a version:")}`);
     for (const held of fix.heldMembers) {
-      log(`    - ${describeHeldMember(held)}`);
+      log(`    - ${describeHeldMember(held, "      ")}`);
     }
   }
 

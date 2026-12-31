@@ -42,10 +42,19 @@ export interface ClusterVersionHold {
   source: string;
 }
 
-// A member that would have moved to `to` without the hold.
+// An edit to the user's own range that would let a held member converge on the
+// held version. Moving a declaration to a version chosen for another requester
+// is the user's call, so it is only ever suggested.
+export interface ClusterHoldAlignment extends ClusterWorkspaceChange {
+  direction: "down" | "up";
+}
+
 export interface ClusterHeldMember {
   hold: ClusterVersionHold;
-  to: string;
+  // where the member would have moved without the hold, null if it would not
+  to: string | null;
+  // edits that would dedupe the member onto the held version
+  alignments: ClusterHoldAlignment[];
   // the workspace ranges that move would have edited
   workspaceChanges: ClusterWorkspaceChange[];
 }
@@ -238,7 +247,10 @@ const directionOf = (
  *   `majorChanges`. `dedupeByDirectMajorBump` lets an upward crossing through.
  *
  * `holds` are the exception to the second: a version the user also holds by an
- * override is a decision, so it blocks like a third-party range.
+ * override is a decision, so it blocks like a third-party range. So does the
+ * user's own range on that package: the hold may have been set for another
+ * requester, so aligning the range on it is suggested in `heldMembers`, never
+ * planned.
  *
  * Ranges in `dependents` must be the ranges the requesters declare. A package
  * manager that only stores resolved versions in its lockfile has to recover
@@ -380,35 +392,6 @@ export const identifyLockstepClusterFixes = (
       ]);
     }
 
-    // What the same run would move without the holds, so that a report can name
-    // the hold rather than leave a duplicate unexplained.
-    const heldMembers = ((): ClusterHeldMember[] => {
-      if (installedHolds.length === 0) return [];
-      const [unheld] = identifyLockstepClusterFixes(
-        [clusterMembers],
-        members,
-        dependents,
-        { dedupeByDirectMajorBump },
-      );
-      if (!unheld || unheld.target === null) return [];
-      const { target: to, workspaceChanges } = unheld;
-      const moved = new Set([
-        ...unheld.convergentMembers,
-        ...unheld.reResolutionSet,
-      ]);
-      return installedHolds
-        .filter(
-          (hold) => moved.has(hold.packageName) && !semver.eq(hold.version, to),
-        )
-        .map((hold) => ({
-          hold,
-          to,
-          workspaceChanges: workspaceChanges.filter(
-            (change) => change.packageName === hold.packageName,
-          ),
-        }));
-    })();
-
     const candidateVersions = [
       ...new Set(clusterMembers.flatMap(npmVersionsOf)),
     ];
@@ -439,9 +422,18 @@ export const identifyLockstepClusterFixes = (
     const holdsBackAnyCrossing: HoldsBack = (constraint, version) =>
       majorCrossing(constraint, version) !== null;
     const nothingHeldBack: HoldsBack = () => false;
-    const heldBack = dedupeByDirectMajorBump
+    const majorPolicy = dedupeByDirectMajorBump
       ? holdsBackDowngrade
       : holdsBackAnyCrossing;
+
+    const heldNames = new Set(installedHolds.map((hold) => hold.packageName));
+    const withHolds =
+      (holdsBack: HoldsBack): HoldsBack =>
+      (constraint, version) =>
+        (heldNames.has(constraint.packageName) &&
+          !accepts(version, constraint.range)) ||
+        holdsBack(constraint, version);
+    const heldBack = withHolds(majorPolicy);
 
     // A binding range decides whether a member is free to move at all — for a
     // non-duplicated member that means being re-resolved along with the family.
@@ -621,11 +613,62 @@ export const identifyLockstepClusterFixes = (
       workspaceConstraints.length === 0
         ? []
         : [
-            ...crossingsUnder(nothingHeldBack, "down"),
+            ...crossingsUnder(withHolds(nothingHeldBack), "down"),
             ...(dedupeByDirectMajorBump
               ? []
-              : crossingsUnder(holdsBackDowngrade, "up")),
+              : crossingsUnder(withHolds(holdsBackDowngrade), "up")),
           ];
+
+    const alignmentsOn = (hold: ClusterVersionHold): ClusterHoldAlignment[] => {
+      const holdsBackOthers: HoldsBack = (constraint, version) =>
+        constraint.packageName !== hold.packageName &&
+        heldBack(constraint, version);
+      const candidate = candidateFor(hold.version, holdsBackOthers);
+      if (!candidate.convergentMembers.includes(hold.packageName)) return [];
+      return workspaceChangesOf(candidate, holdsBackOthers)
+        .filter((change) => change.packageName === hold.packageName)
+        .map((change) => ({
+          ...change,
+          direction: semver.gt(
+            hold.version,
+            change.resolvedVersion ?? rangeFloor(change.range) ?? hold.version,
+          )
+            ? "up"
+            : "down",
+        }));
+    };
+
+    // Compared with the same run without the holds, so that a report can name
+    // the hold rather than leave a duplicate unexplained.
+    const heldMembers = ((): ClusterHeldMember[] => {
+      if (installedHolds.length === 0) return [];
+      const [unheld] = identifyLockstepClusterFixes(
+        [clusterMembers],
+        members,
+        dependents,
+        { dedupeByDirectMajorBump },
+      );
+      const moved = new Set([
+        ...(unheld?.convergentMembers ?? []),
+        ...(unheld?.reResolutionSet ?? []),
+      ]);
+      const target = unheld?.target ?? null;
+      return installedHolds
+        .map((hold) => ({
+          hold,
+          to:
+            target !== null &&
+            moved.has(hold.packageName) &&
+            !semver.eq(hold.version, target)
+              ? target
+              : null,
+          alignments: alignmentsOn(hold),
+          workspaceChanges: (unheld?.workspaceChanges ?? []).filter(
+            (change) => change.packageName === hold.packageName,
+          ),
+        }))
+        .filter(({ to, alignments }) => to !== null || alignments.length > 0);
+    })();
 
     // The version an exact workspace pin fixes the family at, used to spot open
     // ranges that ignored it. Ambiguous pins (two members pinned to different

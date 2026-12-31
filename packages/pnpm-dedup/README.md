@@ -179,8 +179,11 @@ An exact version in a `package.json` is a preference: it is edited, as a last
 resort, when nothing else merges its family. To keep a version for good, also set
 it by an override in `pnpm-workspace.yaml`, under any key form (`name`,
 `name@range`, `parent>name`): the pass then never moves the package off it, nor
-the family members that version pins, and the plan names the override. An
-override to a range (`"^1.2.0"`) holds nothing. Overrides are read from
+the family members that version pins, and the plan names the override. Your own
+range on that package is not edited either: when aligning it on the held version
+would dedupe the family, the plan prints the edit for you to make, and `--check`
+does not fail on it. Copies whose range already accepts the held version still
+merge onto it. An override to a range (`"^1.2.0"`) holds nothing. Overrides are read from
 `pnpm-lock.yaml`, where pnpm records them, so run `pnpm install` after changing
 one.
 

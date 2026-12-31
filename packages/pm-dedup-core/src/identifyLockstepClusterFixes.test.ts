@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type {
   ClusterDependentsMap,
+  ClusterFix,
   ClusterMembersMap,
   ClusterWorkspaceRef,
   IdentifyLockstepClusterFixesOptions,
@@ -1044,14 +1045,100 @@ describe("identifyLockstepClusterFixes", () => {
     ]);
   });
 
-  it("ignores a hold on a version that is not installed, or that is the target", () => {
-    for (const version of ["1.29.0", "1.33.0"]) {
-      const fix = nativeFix({ holds: [{ ...nativeHold, version }] });
+  it("ignores a hold on a version that is not installed", () => {
+    const fix = nativeFix({ holds: [{ ...nativeHold, version: "1.29.0" }] });
 
-      expect(fix.convergentMembers).toHaveLength(3);
-      expect(fix.workspaceChanges).toHaveLength(1);
-      expect(fix.heldMembers).toEqual([]);
+    expect(fix.convergentMembers).toHaveLength(3);
+    expect(fix.workspaceChanges).toHaveLength(1);
+    expect(fix.heldMembers).toEqual([]);
+  });
+
+  const alignmentsOf = (fix: ClusterFix): string[] =>
+    fix.heldMembers.flatMap(({ alignments }) =>
+      alignments.map(
+        (change) => `${change.range} -> ${change.to} ${change.direction}`,
+      ),
+    );
+
+  it("suggests, without planning it, raising a pin to the held version", () => {
+    const fix = nativeFix({ holds: [{ ...nativeHold, version: "1.33.0" }] });
+
+    expect(fix.workspaceChanges).toEqual([]);
+    expect(fix.convergentMembers).toEqual(["native-types"]);
+    expect(fix.heldMembers.map(({ to }) => to)).toEqual([null]);
+    expect(alignmentsOf(fix)).toEqual(["1.30.1 -> 1.33.0 up"]);
+  });
+
+  // the hold is there for `bundler`; `app` is on 1.33.0 by its own choice
+  const nativeAppFix = (range: string, resolvedVersion = "1.33.0") =>
+    identifyLockstepClusterFixes(
+      [["native", "native-darwin"]],
+      {
+        native: {
+          npmVersions: ["1.30.1", resolvedVersion],
+          resolutionCount: 2,
+        },
+        "native-darwin": {
+          npmVersions: ["1.30.1", resolvedVersion],
+          resolutionCount: 2,
+        },
+      },
+      dependents([
+        [
+          "native",
+          [
+            {
+              requester: "app in dependencies",
+              range,
+              resolvedVersion,
+              workspace: { path: "app", depType: "dependencies" },
+            },
+            {
+              requester: "bundler@1.0.0",
+              requesterName: "bundler",
+              range: "^1.30.1",
+              resolvedVersion: "1.30.1",
+            },
+          ],
+        ],
+        [
+          "native-darwin",
+          ["1.30.1", resolvedVersion].map((version) => ({
+            requester: `native@${version}`,
+            requesterName: "native",
+            range: version,
+          })),
+        ],
+      ]),
+      { holds: [nativeHold] },
+    )[0]!;
+
+  it("never lowers the user's own range to a version held for another requester", () => {
+    for (const range of ["1.33.0", "^1.33.0"]) {
+      const fix = nativeAppFix(range);
+
+      expect(fix.applicable).toBe(false);
+      expect(fix.workspaceChanges).toEqual([]);
+      expect(fix.heldMembers.map(({ to }) => to)).toEqual(["1.33.0"]);
+      expect(alignmentsOf(fix)).toEqual([`${range} -> 1.30.1 down`]);
     }
+  });
+
+  it("suggests an alignment across a major once, and not as a major change", () => {
+    const fix = nativeAppFix("2.0.0", "2.0.0");
+
+    expect(fix.workspaceChanges).toEqual([]);
+    expect(fix.majorChanges).toEqual([]);
+    expect(alignmentsOf(fix)).toEqual(["2.0.0 -> 1.30.1 down"]);
+  });
+
+  it("still merges onto the held version when the user's range accepts it", () => {
+    const fix = nativeAppFix("^1.30.0");
+
+    expect(fix.target).toBe("1.30.1");
+    expect(fix.convergentMembers).toEqual(["native", "native-darwin"]);
+    expect(fix.workspaceChanges).toEqual([]);
+    expect(alignmentsOf(fix)).toEqual([]);
   });
 
   it("does not offer the major upgrade of a held version", () => {

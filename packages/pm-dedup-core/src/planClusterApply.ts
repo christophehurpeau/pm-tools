@@ -1,8 +1,11 @@
+import { posix } from "node:path";
 import type {
   ClusterFix,
   ClusterHeldMember,
+  ClusterHoldAlignment,
   ClusterMajorChange,
 } from "./identifyLockstepClusterFixes.ts";
+import { nextSelector } from "./workspaceManifest.ts";
 import type { WorkspaceRangeEdit } from "./workspaceManifest.ts";
 
 export interface PlannedManifestEdit extends WorkspaceRangeEdit {
@@ -43,8 +46,22 @@ export const describeMajorChange = (change: ClusterMajorChange): string => {
   return `${change.packageName} in ${change.requester}: "${change.range}" -> "${change.to}" would ${verb} a major — ${outcome}`;
 };
 
-export const describeHeldMember = ({ hold, to }: ClusterHeldMember): string =>
-  `${hold.packageName}: ${hold.source} holds it at ${hold.version} — not moved to ${to}`;
+const describeAlignment = (change: ClusterHoldAlignment): string => {
+  const manifest = change.workspace
+    ? posix.join(change.workspace.path, "package.json")
+    : change.requester;
+  return `To dedupe, set "${change.packageName}": "${change.range}" -> "${nextSelector(change.range, change.to)}" in ${manifest} (${change.direction}grade)`;
+};
+
+// One line for what the hold keeps, then one per edit only the user can decide.
+export const describeHeldMember = (
+  { hold, to, alignments }: ClusterHeldMember,
+  indent = "    ",
+): string =>
+  [
+    `${hold.packageName}: ${hold.source} holds it at ${hold.version}${to === null ? "" : ` — not moved to ${to}`}`,
+    ...alignments.map((change) => `${indent}${describeAlignment(change)}`),
+  ].join("\n");
 
 /**
  * Turn the detector's records into the two edits every package manager

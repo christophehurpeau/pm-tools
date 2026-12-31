@@ -199,7 +199,7 @@ export const applyClusterFixes = ({
   const skipped = [
     ...filteredOut.map(describeSkippedClusterFix),
     ...plan.majorChanges.map(describeMajorChange),
-    ...plan.heldMembers.map(describeHeldMember),
+    ...plan.heldMembers.map((held) => describeHeldMember(held)),
     ...plan.unresolvableChanges.map(
       (unresolvable) => `${unresolvable}: no workspace file recorded for it`,
     ),

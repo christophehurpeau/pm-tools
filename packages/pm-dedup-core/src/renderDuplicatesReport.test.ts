@@ -543,6 +543,7 @@ describe("renderDuplicatesReport", () => {
                 source: 'override "app>metro"',
               },
               to: "0.84.6",
+              alignments: [],
               workspaceChanges: [],
             },
           ],

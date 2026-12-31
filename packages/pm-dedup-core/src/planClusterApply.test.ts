@@ -186,6 +186,17 @@ describe("planClusterApply", () => {
               source: 'override "bundler>native"',
             },
             to: "1.33.0",
+            alignments: [
+              {
+                requester: "packages/app in dependencies",
+                requesterName: undefined,
+                packageName: "native",
+                range: "^1.33.0",
+                to: "1.30.1",
+                direction: "down",
+                workspace: { path: "packages/app", depType: "dependencies" },
+              },
+            ],
             workspaceChanges: [],
           },
         ],
@@ -194,8 +205,11 @@ describe("planClusterApply", () => {
 
     deepStrictEqual(plan.manifestEdits, []);
     deepStrictEqual(plan.overrides, []);
-    deepStrictEqual(plan.heldMembers.map(describeHeldMember), [
-      'native: override "bundler>native" holds it at 1.30.1 — not moved to 1.33.0',
-    ]);
+    deepStrictEqual(
+      plan.heldMembers.map((held) => describeHeldMember(held)),
+      [
+        'native: override "bundler>native" holds it at 1.30.1 — not moved to 1.33.0\n    To dedupe, set "native": "^1.33.0" -> "^1.30.1" in packages/app/package.json (downgrade)',
+      ],
+    );
   });
 });
