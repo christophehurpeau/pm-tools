@@ -1,6 +1,6 @@
 {
   "name": "pm-dedup-core",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "package manager utils",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pm-tools",

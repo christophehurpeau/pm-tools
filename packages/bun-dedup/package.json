@@ -1,6 +1,6 @@
 {
   "name": "bun-dedup",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "List duplicates and dedupe bun lock file",
   "keywords": [
     "bun",

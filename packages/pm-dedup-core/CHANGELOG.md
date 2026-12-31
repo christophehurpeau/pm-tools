@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.1](https://github.com/christophehurpeau/pm-tools/compare/pm-dedup-core%404.0.0...pm-dedup-core%404.0.1) (2026-12-31)
+
+### Bug Fixes
+
+* keep versions held by an override in pnpm-dedupe ([#222](https://github.com/christophehurpeau/pm-tools/issues/222))
+
 ## [4.0.0](https://github.com/christophehurpeau/pm-tools/compare/pm-dedup-core%403.0.1...pm-dedup-core%404.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
