@@ -2,6 +2,10 @@
   Find out why a dependency is duplicated in a lockfile, and dedupe it.
 </h1>
 
+<p align="center">
+  <a href="https://github.com/christophehurpeau/pm-tools/actions/workflows/reviewtools.yml"><img src="https://reviewtools.chapplications.com/api/badges/github/christophehurpeau/pm-tools/coverage.svg?project=pm-tools" alt="coverage"></a>
+</p>
+
 <h3>📦 Packages</h3>
 
 This repository is a monorepo using workspaces.
